@@ -1,0 +1,13 @@
+# LLM_RAG / simple_rag 核心运行依赖
+# 安装示例（清华镜像源）：
+#   pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+#
+# 已验证兼容环境：openai==3.66.0, qdrant-client==1.20.0, python-docx==1.2.0,
+#                 pymupdf==1.28.2, python-dotenv==1.2.4, streamlit==1.68.0
+
+openai>=1.50.0
+qdrant-client>=1.12.0
+python-docx>=1.1.0
+pymupdf>=1.24.0
+python-dotenv>=1.0.0
+streamlit>=1.38.0

@@ -43,8 +43,14 @@ simple_rag/
 │   ├── execution_flow.png        # 函数级代码执行流程高清图（3680×3120）
 │   └── execution_flow.html       # 函数级代码执行流程交互版（离线即用）
 │
-├── data/                         # ⑤ 运行期数据层：Web 上传文档缓存（不入 Git）
-└── vectordb/                     # ⑤ 运行期数据层：本地 Qdrant 向量索引（不入 Git）
+├── tests/                        # ⑤ 离线自动化测试层（unittest / pytest 兼容）
+│   ├── test_config.py            # 配置加载与 API Key 校验测试
+│   ├── test_loader.py            # Word/PDF/MD/TXT 解析、递归分块与长表格补表头测试
+│   ├── test_router.py            # 前置规则路由拦截覆盖与零误杀测试
+│   └── test_storage_and_engine.py# 本地 Qdrant 增量入库/过滤与 RAGEngine 全链路集成测试
+│
+├── data/                         # ⑥ 运行期数据层：Web 上传文档缓存（不入 Git）
+└── vectordb/                     # ⑥ 运行期数据层：本地 Qdrant 向量索引（不入 Git）
 ```
 
 ---
@@ -75,3 +81,7 @@ simple_rag/
 ### 3. 架构与执行流程图谱（`docs/`）
 - 系统分层与数据流向见 [docs/architecture.md](./docs/architecture.md) 与 [docs/architecture.png](./docs/architecture.png)。
 - 函数级代码执行流程与核心代码注解见 [docs/execution_flow.png](./docs/execution_flow.png) 及交互版 [docs/execution_flow.html](./docs/execution_flow.html)。
+
+### 4. 离线自动化测试（`tests/`）
+- 使用内置 `unittest`（零额外依赖，同时兼容 `pytest`），覆盖配置、文档解析分块、零副作用规则路由、本地 Qdrant 隔离读写与 `RAGEngine` 同步/流式 Mock 链路。
+- 在仓库根目录运行：`.\.venv\Scripts\python.exe -m unittest discover -s simple_rag\tests -v`。

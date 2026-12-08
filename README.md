@@ -9,16 +9,18 @@
 ```text
 LLM_RAG/
 ├── README.md                  # 本文件：环境配置与完整使用说明
+├── requirements.txt           # 核心 Python 运行依赖清单（支持 pip 一键安装）
 ├── .gitignore                 # 忽略 resources/、.venv、.env、本地向量库与临时文件
 ├── plan/                      # 项目阶段规划与演进路线文档（纳入 Git）
 ├── resources/                 # 存放用于构建向量库的本地原始资料（不上传 Git）
 └── simple_rag/                # 极简 RAG 核心实现（按 5 层目录拆分）
     ├── README.md              # 内部目录结构与模块文件说明
     ├── .env.example           # 云端 API 与模型参数配置模板
-    ├── rag/                   # 核心业务包（配置 / 解析分块 / 向量存储 / 检索生成）
+    ├── rag/                   # 核心业务包（配置 / 解析分块 / 向量存储 / 路由与检索生成）
     ├── scripts/               # 命令行入口（离线建库、命令行问答调试）
     ├── web/                   # Streamlit Web 交互与白盒调试界面
-    └── docs/                  # 系统架构与文件映射图（md / svg / png）
+    ├── docs/                  # 系统架构与函数级执行流程图谱（md / svg / png / html）
+    └── tests/                 # 离线自动化单元测试与端到端冒烟测试套件
 ```
 
 > 各源码文件的详细职责与数据流向请查看 [simple_rag/README.md](./simple_rag/README.md) 及架构图 [simple_rag/docs/architecture.png](./simple_rag/docs/architecture.png)。
@@ -49,18 +51,11 @@ python -m venv .venv
 > ```
 
 ### 3. 安装依赖包
-在已激活 `(.venv)` 的窗口中安装 6 个核心依赖（使用清华镜像源加速）：
+在已激活 `(.venv)` 的窗口中通过 `requirements.txt` 一键安装核心依赖（使用清华镜像源加速）：
 
 ```powershell
 python -m pip install --upgrade pip -i https://pypi.tuna.tsinghua.edu.cn/simple
-
-pip install -i https://pypi.tuna.tsinghua.edu.cn/simple `
-  openai `
-  qdrant-client `
-  python-docx `
-  pymupdf `
-  python-dotenv `
-  streamlit
+pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
 ### 4. 环境自检
@@ -127,3 +122,13 @@ streamlit run simple_rag\web\app.py
 Web 界面支持上传文档并增量入库、管理已入库文档清单、按文档过滤检索、实时调节 `Top-K` 与相似度拒答阈值，以及在每条回答下方展开查看**召回原文、相似度打分与最终组装的 Prompt**。
 
 > **本地模式并发提示**：Qdrant 本地文件模式同一时刻仅允许一个进程读写 `simple_rag/vectordb/`。若 Web 界面正在运行，请在停止 Web 进程后再通过命令行脚本读写同一向量库。
+
+---
+
+## 五、运行离线自动化测试
+
+项目内置了零网络、零 API 消耗的离线单元测试与端到端集成测试（兼容 Python 标准库 `unittest` 与 `pytest`），在项目根目录执行即可验证全部核心模块：
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s simple_rag\tests -v
+```
