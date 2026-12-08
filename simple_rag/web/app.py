@@ -34,7 +34,15 @@ def get_vector_store() -> LocalVectorStore:
 
 
 def _render_debug_panel(debug_info: dict) -> None:
-    """渲染白盒调试区：展示召回片段、相似度分数与最终 Prompt。"""
+    """渲染白盒调试区：展示前置路由判定、召回片段、相似度分数与最终 Prompt。"""
+    route = debug_info.get("route") or {}
+    if route.get("action") == "direct_reply":
+        intent = route.get("intent", "rule_hit")
+        label = f"⚡ 前置规则路由直答（意图：{intent} · 已跳过 Embedding 与向量库，0ms）"
+        with st.expander(label, expanded=False):
+            st.info(route.get("reason", "已由前置规则直接回复，未调用 Embedding、向量库与大模型。"))
+        return
+
     raw_hits = debug_info.get("raw_hits", [])
     used_count = debug_info.get("used_count", 0)
     top_score = raw_hits[0]["score"] if raw_hits else 0.0
@@ -43,6 +51,8 @@ def _render_debug_panel(debug_info: dict) -> None:
         f"最高相似度 {top_score:.3f}）"
     )
     with st.expander(label, expanded=False):
+        if route:
+            st.caption(f"前置路由：{route.get('reason', '')}（intent={route.get('intent', '')}）")
         if not raw_hits:
             st.info("未检索到任何候选片段。")
             return
@@ -196,6 +206,11 @@ def main() -> None:
                 )
 
                 debug_payload = {
+                    "route": (
+                        prepared.route_decision.to_dict()
+                        if prepared.route_decision is not None
+                        else None
+                    ),
                     "used_count": len(prepared.used_hits),
                     "user_prompt": prepared.user_prompt,
                     "raw_hits": [

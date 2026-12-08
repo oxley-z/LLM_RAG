@@ -48,14 +48,20 @@ def main() -> int:
     print("【模型回答】")
     print(result.answer)
     print("\n" + "=" * 60)
-    print(
-        f"【白盒召回明细】（粗召回 {len(result.prepared.raw_hits)} 条，"
-        f"通过阈值入 Prompt {len(result.prepared.used_hits)} 条）"
-    )
-    for idx, hit in enumerate(result.prepared.raw_hits, start=1):
-        preview = hit.text.replace("\n", " ")[:140]
-        print(f"  [{idx}] score={hit.score:.4f} | {hit.format_source()}")
-        print(f"      {preview}{'...' if len(hit.text) > 140 else ''}")
+    route = result.prepared.route_decision
+    if route is not None:
+        print(f"【前置路由】{route.action} ({route.intent}) — {route.reason}")
+    if result.prepared.direct_reply:
+        print("【白盒召回明细】前置规则已短路直答，本次未调用 Embedding、向量库与大语言模型。")
+    else:
+        print(
+            f"【白盒召回明细】（粗召回 {len(result.prepared.raw_hits)} 条，"
+            f"通过阈值入 Prompt {len(result.prepared.used_hits)} 条）"
+        )
+        for idx, hit in enumerate(result.prepared.raw_hits, start=1):
+            preview = hit.text.replace("\n", " ")[:140]
+            print(f"  [{idx}] score={hit.score:.4f} | {hit.format_source()}")
+            print(f"      {preview}{'...' if len(hit.text) > 140 else ''}")
 
     if args.show_prompt and result.prepared.user_prompt:
         print("\n" + "=" * 60)

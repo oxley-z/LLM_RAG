@@ -25,6 +25,7 @@ simple_rag/
 │   │   └── vector_store.py       # Qdrant 本地持久化、增量入库与过滤检索
 │   └── retrieval/                # 在线检索与生成层
 │       ├── __init__.py
+│       ├── router.py             # 零副作用前置规则路由（0ms 拦截寒暄/致谢/无效短句）
 │       └── engine.py             # 召回、阈值拒答、上下文组装与 LLM 生成
 │
 ├── scripts/                      # ② 命令行入口层（CLI）
@@ -61,8 +62,10 @@ simple_rag/
   - 封装 Qdrant 本地文件模式与新版 `query_points` 检索接口；
   - 按批次调用 OpenAI 兼容 Embedding 接口（内置 429 限流退避重试），首次入库自动适配向量维度；
   - 维护 `vectordb/manifest.json`，基于文件 MD5 跳过未修改文档，更新同名文档时按 `doc_id` 先删旧切片再写入新切片，同时校验建库与查询两端 Embedding 模型一致性。
+- **`rag/retrieval/router.py`**：
+  - 零副作用前置规则路由（0ms、零网络调用）：严格全句匹配拦截寒暄、致谢、道别、身份询问与纯标点/纯数字无效输入，直接跳过 Embedding 与向量库；带实际问题的句子（如“你好，请问 RAG 元数据有哪些字段？”）完整放行，确保零误杀。
 - **`rag/retrieval/engine.py`**：
-  - 串联在线问答链路：查询召回 → 低于相似度阈值直接触发规范拒答 → 去重与字符预算裁剪 → 挂载 `[1][2]` 出处编号 → 注入四段式防幻觉 Prompt → 调用 LLM 流式/非流式生成。
+  - 串联在线问答链路：前置规则路由 → 查询召回 → 低于相似度阈值直接触发规范拒答 → 去重与字符预算裁剪 → 挂载 `[1][2]` 出处编号 → 注入四段式防幻觉 Prompt → 调用 LLM 流式/非流式生成。
 
 ### 2. 入口与界面层（`scripts/`、`web/`）
 - **`scripts/ingest.py`**：扫描单个文件或目录调用 `LocalVectorStore.upsert_file` 执行增量入库，支持 `--force` 强制重建。

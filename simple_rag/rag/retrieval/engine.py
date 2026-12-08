@@ -8,6 +8,7 @@ from typing import Iterator
 from openai import OpenAI
 
 from rag.config import RAGConfig, validate_api_config
+from rag.retrieval.router import RouteDecision, route_query
 from rag.storage.vector_store import LocalVectorStore, RetrievalHit
 
 SYSTEM_PROMPT = """你是一个严谨的知识库问答助手，必须严格遵守以下规则：
@@ -28,6 +29,8 @@ class PreparedQuery:
     user_prompt: str
     refused: bool
     refusal_message: str = ""
+    direct_reply: str = ""
+    route_decision: RouteDecision | None = None
 
 
 @dataclass
@@ -105,7 +108,20 @@ class RAGEngine:
         score_threshold: float | None = None,
         source_filter: str | None = None,
     ) -> PreparedQuery:
-        """执行召回、阈值过滤与上下文组装，不调用大模型。"""
+        """执行前置规则路由、召回、阈值过滤与上下文组装，不调用大模型。"""
+        decision = route_query(question)
+        if decision.action == "direct_reply":
+            return PreparedQuery(
+                question=question,
+                raw_hits=[],
+                used_hits=[],
+                context_text="",
+                user_prompt="",
+                refused=False,
+                direct_reply=decision.reply,
+                route_decision=decision,
+            )
+
         threshold = (
             self.cfg.score_threshold if score_threshold is None else score_threshold
         )
@@ -124,6 +140,7 @@ class RAGEngine:
                 user_prompt="",
                 refused=True,
                 refusal_message="资料未说明（当前知识库为空或未检索到相关文档，请先上传/入库文档）。",
+                route_decision=decision,
             )
 
         qualified = [h for h in raw_hits if h.score >= threshold]
@@ -140,6 +157,7 @@ class RAGEngine:
                     f"资料未说明（检索最高相似度为 {top_score:.3f}，低于当前拒答阈值 {threshold:.2f}，"
                     "为避免编造已触发拒答；你可在白盒调试中查看原始候选片段或适当调低阈值）。"
                 ),
+                route_decision=decision,
             )
 
         context_text, used_hits = assemble_context(
@@ -153,6 +171,7 @@ class RAGEngine:
             context_text=context_text,
             user_prompt=user_prompt,
             refused=False,
+            route_decision=decision,
         )
 
     def _build_messages(
@@ -186,6 +205,8 @@ class RAGEngine:
             score_threshold=score_threshold,
             source_filter=source_filter,
         )
+        if prepared.direct_reply:
+            return RAGResponse(answer=prepared.direct_reply, prepared=prepared)
         if prepared.refused:
             return RAGResponse(answer=prepared.refusal_message, prepared=prepared)
 
@@ -205,6 +226,9 @@ class RAGEngine:
         chat_history: list[dict[str, str]] | None = None,
     ) -> Iterator[str]:
         """流式生成回答（适合 Streamlit Web 界面实时输出）。"""
+        if prepared.direct_reply:
+            yield prepared.direct_reply
+            return
         if prepared.refused:
             yield prepared.refusal_message
             return
