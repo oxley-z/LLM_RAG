@@ -1,0 +1,18 @@
+# 密钥与本地配置
+.env
+
+# 虚拟环境与 Python 缓存
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# 本地向量库索引与上传数据
+vectordb/
+data/
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

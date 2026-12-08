@@ -1,0 +1,25 @@
+# 存放本地向量库原始资料与 Office 临时锁文件（不纳入版本控制）
+resources/
+~$*
+
+# 密钥与本地配置
+.env
+simple_rag/.env
+
+# 虚拟环境与 Python 缓存
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# 本地向量库索引与上传数据
+vectordb/
+simple_rag/vectordb/
+data/
+simple_rag/data/
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
