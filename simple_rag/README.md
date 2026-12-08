@@ -36,8 +36,11 @@ simple_rag/
 │
 ├── docs/                         # ④ 文档与架构图谱层
 │   ├── architecture.md           # Mermaid 架构源码与职责速查表
-│   ├── architecture.svg          # 矢量架构图
-│   └── architecture.png          # 高清架构图（2400×1520）
+│   ├── architecture.svg          # 系统架构矢量图
+│   ├── architecture.png          # 系统架构高清图（2400×1520）
+│   ├── execution_flow.svg        # 函数级代码执行流程矢量图
+│   ├── execution_flow.png        # 函数级代码执行流程高清图（3680×3120）
+│   └── execution_flow.html       # 函数级代码执行流程交互版（离线即用）
 │
 ├── data/                         # ⑤ 运行期数据层：Web 上传文档缓存（不入 Git）
 └── vectordb/                     # ⑤ 运行期数据层：本地 Qdrant 向量索引（不入 Git）
@@ -66,5 +69,6 @@ simple_rag/
 - **`scripts/ask.py`**：调用 `RAGEngine.ask` 在终端输出回答、白盒召回明细与可选的完整 Prompt（`--show-prompt`）。
 - **`web/app.py`**：基于 Streamlit 提供文档上传入库、已入库清单管理、元数据过滤、`Top-K`/阈值滑块调节、流式回答展示及可展开的白盒调试面板。
 
-### 3. 架构图谱（`docs/`）
-- 可视化数据流与模块映射关系见 [docs/architecture.md](./docs/architecture.md) 与 [docs/architecture.png](./docs/architecture.png)。
+### 3. 架构与执行流程图谱（`docs/`）
+- 系统分层与数据流向见 [docs/architecture.md](./docs/architecture.md) 与 [docs/architecture.png](./docs/architecture.png)。
+- 函数级代码执行流程与核心代码注解见 [docs/execution_flow.png](./docs/execution_flow.png) 及交互版 [docs/execution_flow.html](./docs/execution_flow.html)。

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>simple_rag 函数级代码执行流程图（交互版）</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --surface: #f1f5f9;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --link: #1d4ed8;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+      --c-entry: #0284c7;
+      --c-indexing: #2563eb;
+      --c-storage: #4f46e5;
+      --c-retrieval: #059669;
+      --c-config: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1480px; margin: 0 auto; padding: 18px 20px 32px; display: flex; flex-direction: column; gap: 16px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(15,23,42,.05); }
+    .header-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    h1 { margin: 0; font-size: 21px; font-weight: 700; }
+    .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn { border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .search-wrap { display: flex; gap: 6px; align-items: center; }
+    .search-input { width: 290px; max-width: 100%; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); font-size: 12.5px; outline: none; }
+    .search-input:focus { border-color: var(--primary); }
+    .main-grid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } }
+    .diagram-col { display: flex; flex-direction: column; gap: 14px; }
+    .zone-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .zone-title { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .zone-tag { font-size: 11.5px; font-family: Consolas, monospace; padding: 2px 8px; border-radius: 6px; color: #fff; }
+    .zone-meta { font-size: 12px; font-family: Consolas, monospace; color: var(--muted); }
+    .row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 720px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+    .flow-stack { display: flex; flex-direction: column; gap: 10px; }
+    .flow-arrow { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .flow-arrow .line { height: 1px; flex: 1; background: var(--border); }
+    .flow-arrow .label { font-family: Consolas, "Microsoft YaHei", monospace; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; }
+    .flow-card {
+      text-align: left; width: 100%; padding: 11px 12px; border-radius: 10px;
+      background: var(--bg); border: 1.5px solid var(--border); cursor: pointer;
+      display: flex; flex-direction: column; gap: 6px;
+      transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease;
+    }
+    .flow-card:hover { transform: translateY(-1px); border-color: var(--primary); box-shadow: 0 4px 12px rgba(37,99,235,.08); }
+    .flow-card.is-selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.18); background: #ffffff; }
+    .flow-card.is-dimmed { opacity: .28; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .step-badge { font-family: Consolas, monospace; font-size: 11.5px; font-weight: 700; color: #fff; padding: 1px 7px; border-radius: 5px; }
+    .card-file { font-family: Consolas, monospace; font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-title { font-family: Consolas, "Microsoft YaHei", monospace; font-size: 13px; font-weight: 700; color: var(--fg); word-break: break-word; }
+    .card-desc { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .badge { font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); background: #fff; color: var(--muted); }
+    .badge.warn { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-border); font-weight: 600; }
+    .inspector { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .inspector-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .detail-title { margin: 0; font-family: Consolas, "Microsoft YaHei", monospace; font-size: 15px; font-weight: 700; word-break: break-word; }
+    .detail-file { margin: 4px 0 0; font-family: Consolas, monospace; font-size: 12px; color: var(--link); }
+    .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .io-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+    .io-box .k { color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+    .io-box .v { font-family: Consolas, "Microsoft YaHei", monospace; word-break: break-word; }
+    pre.code-block {
+      margin: 0; padding: 11px 12px; border-radius: 9px; background: var(--code-bg); color: var(--code-fg);
+      font-family: Consolas, "Cascadia Code", monospace; font-size: 12px; line-height: 1.55;
+      white-space: pre-wrap; word-break: break-word; overflow-x: auto;
+    }
+    .sec-label { font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+    ul.points { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+    .link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+    .jump-btn { font-family: Consolas, monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--link); cursor: pointer; }
+    .jump-btn:hover { border-color: var(--primary); background: #eff6ff; }
+    table.glossary { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.glossary th, table.glossary td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    table.glossary tr:hover { background: var(--surface); cursor: pointer; }
+    .hidden { display: none !important; }
+    .zone-offline { border-color: #93c5fd; background: linear-gradient(180deg, #eff6ff 0%, #ffffff 68px); }
+    .zone-online { border-color: #6ee7b7; background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 68px); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="panel">
+      <div class="header-top">
+        <div>
+          <h1>simple_rag 函数级代码执行流程图（交互版）</h1>
+          <p class="subtitle">覆盖全部 7 个核心源码模块 · 点击任意函数节点即可查看源码位置、调用关系、核心代码片段与工程设计含义</p>
+        </div>
+        <div class="legend">
+          <span class="pill"><span class="dot" style="background:var(--c-entry)"></span>入口层</span>
+          <span class="pill"><span class="dot" style="background:var(--c-indexing)"></span>解析分块</span>
+          <span class="pill"><span class="dot" style="background:var(--c-storage)"></span>向量存储</span>
+          <span class="pill"><span class="dot" style="background:var(--c-retrieval)"></span>检索生成</span>
+          <span class="pill"><span class="dot" style="background:var(--warn-border)"></span>关键护栏/亮点</span>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="all">全景双链路</button>
+          <button class="tab-btn" data-tab="offline">阶段 A：离线建库</button>
+          <button class="tab-btn" data-tab="online">阶段 B：在线问答</button>
+          <button class="tab-btn" data-tab="glossary">重要代码含义速查</button>
+        </div>
+        <div class="search-wrap">
+          <input id="search-input" class="search-input" type="text" placeholder="搜索函数/关键词（如 MD5、表格、拒答、stream）" />
+          <button id="clear-search" class="tab-btn hidden">清除</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <div class="diagram-col">
+        <section id="zone-shared" class="panel">
+          <div class="zone-head">
+            <h2 class="zone-title"><span class="zone-tag" style="background:var(--c-config)">SHARED</span>共享配置层与核心数据契约</h2>
+            <span class="zone-meta">rag/config.py · Dataclasses · Streamlit 单例缓存</span>
+          </div>
+          <div id="grid-shared" class="row-3"></div>
+        </section>
+
+        <section id="zone-offline" class="panel zone-offline">
+          <div class="zone-head">
+            <h2 class="zone-title"><span class="zone-tag" style="background:var(--c-indexing)">阶段 A</span>离线数据准备与增量建库链路（Offline Indexing）</h2>
+            <span class="zone-meta">ingest.py / app.py → upsert_file() → loader.py → Qdrant</span>
+          </div>
+          <div id="flow-offline" class="flow-stack"></div>
+        </section>
+
+        <section id="zone-online" class="panel zone-online">
+          <div class="zone-head">
+            <h2 class="zone-title"><span class="zone-tag" style="background:var(--c-retrieval)">阶段 B</span>在线检索、防幻觉组装与生成链路（Online Q&amp;A）</h2>
+            <span class="zone-meta">ask.py / app.py → prepare() → search() → assemble → LLM</span>
+          </div>
+          <div id="flow-online" class="flow-stack"></div>
+        </section>
+
+        <section id="zone-glossary" class="panel hidden">
+          <div class="zone-head">
+            <h2 class="zone-title">关键代码设计与防踩坑含义速查表</h2>
+            <span class="zone-meta">点击任意行同步定位右侧详情</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="glossary">
+              <thead>
+                <tr>
+                  <th>代码机制 / 关键语句</th>
+                  <th>所属函数与位置</th>
+                  <th>核心含义与工程目的</th>
+                </tr>
+              </thead>
+              <tbody id="glossary-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <aside class="panel inspector">
+        <div class="inspector-head">
+          <span style="font-size:12.5px;font-weight:700;color:var(--muted)">函数源码与含义解析</span>
+          <span id="detail-step" class="step-badge" style="background:var(--primary)">A2</span>
+        </div>
+        <div>
+          <h3 id="detail-title" class="detail-title"></h3>
+          <p id="detail-file" class="detail-file"></p>
+          <p id="detail-summary" class="subtitle"></p>
+        </div>
+        <div id="detail-tags" class="badges"></div>
+        <div class="io-grid">
+          <div class="io-box"><div class="k">输入 / 触发</div><div id="detail-input" class="v"></div></div>
+          <div class="io-box"><div class="k">输出 / 副作用</div><div id="detail-output" class="v"></div></div>
+        </div>
+        <div>
+          <div class="sec-label">关键代码片段</div>
+          <pre id="detail-code" class="code-block"></pre>
+        </div>
+        <div>
+          <div class="sec-label">重要代码含义标注</div>
+          <ul id="detail-points" class="points"></ul>
+        </div>
+        <div style="padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:7px">
+          <div class="link-row"><span style="color:var(--muted)">上游调用：</span><span id="detail-callers" class="link-row"></span></div>
+          <div class="link-row"><span style="color:var(--muted)">下游调用：</span><span id="detail-callees" class="link-row"></span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const NODES = [
+      {
+        id: "cfg-load", zone: "shared", step: "S1", layer: "config",
+        title: "load_config() / validate_api_config()",
+        file: "simple_rag/rag/config.py · L12, L71, L117",
+        short: "锚定 simple_rag/ 根目录，动态重载 .env 并构建不可变 RAGConfig，请求前拦截占位 API Key。",
+        badges: ["路径锚定", "双通道配置"],
+        input: "simple_rag/.env 环境变量",
+        output: "RAGConfig (frozen dataclass)",
+        code: `BASE_DIR = Path(__file__).resolve().parents[1]\nload_dotenv(ENV_FILE, override=True)\nllm_api_key = os.getenv("LLM_API_KEY", "").strip() or api_key\nembedding_api_key = os.getenv("EMBEDDING_API_KEY", "").strip() or api_key`,
+        points: [
+          "BASE_DIR = parents[1] 锚定 simple_rag/ 目录，保证在仓库根目录或任意子目录执行脚本都能找到同一份 .env 与 vectordb/。",
+          "override=True 让修改 .env 后刷新 Streamlit 页面立刻生效，不必重启进程。",
+          "LLM_* 与 EMBEDDING_* 支持独立覆盖通用 API_KEY/BASE_URL，便于混搭不同平台（如百炼向量 + DeepSeek 对话）。",
+          "validate_api_config() 在真正发起网络请求前拦截空值或 sk-your-api-key-here 占位符，报错直接定位到 .env 文件路径。"
+        ],
+        callers: ["cli-ingest", "web-ingest", "cli-ask", "web-ask"], callees: []
+      },
+      {
+        id: "data-contracts", zone: "shared", step: "S2", layer: "config",
+        title: "DocumentChunk / RetrievalHit / PreparedQuery",
+        file: "loader.py:L21 · vector_store.py:L37 · engine.py:L21",
+        short: "三组核心 dataclass 数据契约，解耦解析、存储、检索组装与界面渲染。",
+        badges: ["数据契约", "白盒可观测"],
+        input: "解析块 / Qdrant Point / 检索结果",
+        output: "强类型结构化对象",
+        code: `DocumentChunk(text=piece, embedding_text=f"[{prefix}]\\n{piece}", ...)\nRetrievalHit(score=float(point.score), text=text, metadata=payload)\nPreparedQuery(raw_hits, used_hits, user_prompt, refused, refusal_message)`,
+        points: [
+          "DocumentChunk 将 text（展示原文）与 embedding_text（带文档/章节/页码前缀的向量化文本）分离，兼顾召回精度与引用纯净。",
+          "RetrievalHit.format_source() 统一把元数据拼成《文档》 - 章节 - 第N页，CLI 和 Web 复用同一套出处格式。",
+          "PreparedQuery 同时保留 raw_hits（粗召回）与 used_hits（过阈值入 Prompt），是白盒调试面板的核心载体。"
+        ],
+        callers: ["loader-split", "vs-search", "eng-prepare"], callees: []
+      },
+      {
+        id: "web-cache", zone: "shared", step: "S3", layer: "entry",
+        title: "@st.cache_resource get_vector_store()",
+        file: "simple_rag/web/app.py · L30-33, L68-69",
+        short: "Web 端缓存单一本地 Qdrant 客户端实例，避免 Streamlit 重跑触发文件锁冲突。",
+        badges: ["★ 单例防锁", "Qdrant 本地模式"],
+        input: "load_config()",
+        output: "全局唯一 LocalVectorStore 实例",
+        code: `@st.cache_resource\ndef get_vector_store() -> LocalVectorStore:\n    return LocalVectorStore(load_config())\n# main() 每次重跑同步最新配置：\nstore.cfg = cfg`,
+        points: [
+          "Qdrant 本地文件模式（QdrantClient(path=...)）会独占 vectordb/.lock 文件锁，同一进程反复新建实例会报错。",
+          "用 @st.cache_resource 将客户端单例化，并在 main() 中执行 store.cfg = cfg，既避免锁冲突又能热更新超参。"
+        ],
+        callers: ["web-ingest", "web-ask"], callees: ["cfg-load"]
+      },
+      {
+        id: "cli-ingest", zone: "offline", step: "A1", layer: "entry",
+        title: "scripts/ingest.py · main() & collect_files()",
+        file: "simple_rag/scripts/ingest.py · L24-92",
+        short: "离线建库命令行入口：递归扫描文件/目录、按白名单后缀过滤并保序去重，逐个调用入库。",
+        badges: ["CLI 入口", "自动关锁"],
+        input: "CLI 参数 targets[] + --force",
+        output: "控制台入库统计汇总",
+        code: `PROJECT_ROOT = Path(__file__).resolve().parents[1]\nsys.path.insert(0, str(PROJECT_ROOT))\nwith LocalVectorStore(cfg) as store:\n    res = store.upsert_file(file_path, force=args.force, ...)`,
+        points: [
+          "动态注入 PROJECT_ROOT 到 sys.path，确保从仓库根目录运行 python simple_rag\\scripts\\ingest.py 能正确 import rag。",
+          "collect_files() 用 list(dict.fromkeys(files)) 实现保序去重，避免同时传入目录和子文件时重复处理。",
+          "使用 with LocalVectorStore(cfg) 上下文管理器，结束后必然触发 store.close() 释放本地 Qdrant 文件锁。"
+        ],
+        callers: [], callees: ["cfg-load", "vs-upsert-gate"]
+      },
+      {
+        id: "web-ingest", zone: "offline", step: "A1'", layer: "entry",
+        title: "web/app.py · 侧边栏上传入库 & 文档删除",
+        file: "simple_rag/web/app.py · L86-141",
+        short: "将浏览器上传文件落盘至 simple_rag/data/，调用 upsert_file() 增量入库；支持按 doc_id 一键删除。",
+        badges: ["Web 入口", "增量管理"],
+        input: "st.file_uploader() 上传文件流",
+        output: "落盘文件 + 实时进度 status_box",
+        code: `save_path = cfg.data_dir / Path(uf.name).name\nsave_path.write_bytes(uf.getvalue())\nres = store.upsert_file(save_path, force=force_reindex, progress_cb=st.write)`,
+        points: [
+          "Path(uf.name).name 剥离路径前缀，防止异常文件名穿越目录。",
+          "通过 progress_cb=lambda m: st.write(m) 将底层解析/向量化进度实时回调到 Streamlit 折叠状态框。",
+          "删除按钮直接调用 store.delete_document(doc_id) 并 st.rerun() 刷新清单与下拉过滤项。"
+        ],
+        callers: [], callees: ["web-cache", "vs-upsert-gate", "vs-persist"]
+      },
+      {
+        id: "vs-upsert-gate", zone: "offline", step: "A2", layer: "storage",
+        title: "LocalVectorStore.upsert_file() [增量守门]",
+        file: "simple_rag/rag/storage/vector_store.py · L191-235",
+        short: "计算 doc_id 与文件 MD5；校验 Embedding 模型一致性；未变更文档直接跳过，省去重复 API 费用。",
+        badges: ["★ 模型一致护栏", "★ MD5 增量跳过"],
+        input: "file_path, force=False",
+        output: "skipped 早返回 或 进入解析分块",
+        code: `doc_id = make_doc_id(source_name)\nfile_hash = compute_file_hash(path)\nif indexed_model and indexed_model != self.cfg.embedding_model and not force:\n    raise RuntimeError("向量库已使用不同模型构建...")\nif existing and existing.get("file_hash") == file_hash and not force:\n    return {"status": "skipped", ...}`,
+        points: [
+          "doc_id 基于文件名 MD5 前 16 位生成，确保同名文档修订后仍映射到同一 ID，方便覆盖更新。",
+          "模型一致性护栏：若 manifest.json 记录的旧模型与当前配置不同，直接抛错阻断写入，杜绝两个不同向量空间混在同一个集合里。",
+          "MD5 判重：文件内容未变且未传 --force 时立即返回 skipped，重复跑目录入库零开销。"
+        ],
+        callers: ["cli-ingest", "web-ingest"], callees: ["loader-parse"]
+      },
+      {
+        id: "loader-parse", zone: "offline", step: "A3", layer: "indexing",
+        title: "load_and_chunk_file() → _load_*_blocks()",
+        file: "simple_rag/rag/indexing/loader.py · L141-255, L336-364",
+        short: "按后缀路由到 Word / PDF / MD-TXT 解析器，保留原始段落与表格顺序、章节面包屑和 PDF 页码。",
+        badges: ["多格式解析", "章节面包屑"],
+        input: ".docx / .pdf / .md / .txt 文件路径",
+        output: "list[_RawBlock(text, section_path, page, chunk_type)]",
+        code: `for child in doc.element.body.iterchildren():\n    if isinstance(child, CT_P):   # 识别中英文 Heading 1 / 标题 1 维护栈\n        ...\n    elif isinstance(child, CT_Tbl): # 原地转为 Markdown 表格\n        table_md = _table_to_markdown(Table(child, doc))`,
+        points: [
+          "python-docx 默认 doc.paragraphs 与 doc.tables 是分开的，直接遍历会打乱表格和正文的相对位置；这里直接遍历 XML body.iterchildren() 严格保序。",
+          "用栈式 heading_stack 维护多级标题面包屑（如“在线链路 > 重排阶段”），让切片天然带上文档层级定位。",
+          "_load_pdf_blocks() 用 pymupdf 逐页提文本并记录 page=idx+1；_load_text_blocks() 在 UTF-8 解码失败时自动回退 GBK。"
+        ],
+        callers: ["vs-upsert-gate"], callees: ["loader-split"]
+      },
+      {
+        id: "loader-split", zone: "offline", step: "A4", layer: "indexing",
+        title: "分类分块 + 上下文增强前缀拼接",
+        file: "simple_rag/rag/indexing/loader.py · L112-138, L258-405",
+        short: "表格按行切分并自动补表头；正文按段落→句子→滑动窗口逐级递归切分并拼入检索增强前缀。",
+        badges: ["★ 表格补表头", "★ 三级递归分块", "★ 语境前缀"],
+        input: "list[_RawBlock], chunk_size=450, overlap=80",
+        output: "list[DocumentChunk]",
+        code: `if block.chunk_type == "表格":\n    pieces = _split_markdown_table(block.text, chunk_size)\nelse:\n    pieces = recursive_split_text(block.text, chunk_size, chunk_overlap)\nembedding_text = f"[{' | '.join(prefix_parts)}]\\n{piece}"`,
+        points: [
+          "_split_markdown_table() 在超长表格被拆成多块时，每块自动复制前两行表头（| 列名 | + | --- |），防止后半张表脱离列名失去含义。",
+          "recursive_split_text() 按 段落 → _split_long_piece(中英文句末标点) → _hard_window_split(无标点硬窗口) 逐级兜底，并保留 80 字 overlap 避免关键信息被切在边界。",
+          "embedding_text 头部拼接 [文档：《标题》 | 章节：路径 | 第N页] 提升向量检索命中率，同时保留纯净 text 供引用展示。"
+        ],
+        callers: ["loader-parse"], callees: ["data-contracts", "vs-embed"]
+      },
+      {
+        id: "vs-embed", zone: "offline", step: "A5", layer: "storage",
+        title: "LocalVectorStore.embed_texts()",
+        file: "simple_rag/rag/storage/vector_store.py · L118-160",
+        short: "按批大小（默认 10）调用 OpenAI 兼容 Embedding 接口，按 index 排序对齐，内置 429 限流退避重试。",
+        badges: ["分批向量化", "★ 429 退避重试"],
+        input: "[c.embedding_text for c in chunks]",
+        output: "list[list[float]] 高维向量矩阵",
+        code: `for start in range(0, len(texts), batch_size):\n    resp = client.embeddings.create(model=..., input=batch)\n    ordered = sorted(resp.data, key=lambda item: item.index)\n    # 若触发 429 / rate limit：time.sleep(1.5 * (attempt + 1))`,
+        points: [
+          "阿里云百炼 text-embedding-v4 单次请求上限为 10 条，按 embedding_batch_size=10 分批调用避免报 400 超限错误。",
+          "按 item.index 显式排序，防御部分兼容服务商乱序返回批量结果导致向量与文本错位。",
+          "遇到 429 限流时最多自动退避重试 3 次；同时预留 _custom_embed_fn 钩子，支持离线冒烟测试零成本 Mock。"
+        ],
+        callers: ["loader-split", "vs-search"], callees: ["vs-persist"]
+      },
+      {
+        id: "vs-persist", zone: "offline", step: "A6", layer: "storage",
+        title: "_ensure_collection() → delete_document() → upsert() → _save_manifest()",
+        file: "simple_rag/rag/storage/vector_store.py · L164-190, L251-288",
+        short: "首次自动按维度建 Cosine 集合；覆盖同名旧切片；以确定性 UUID 落盘 Qdrant 并刷新 manifest.json。",
+        badges: ["维度自适应", "旧版清理", "幂等落盘"],
+        input: "chunks[] + vectors[] + vector_size",
+        output: "持久化 sqlite + manifest.json",
+        code: `self._ensure_collection(len(vectors[0]))  # Distance.COSINE\nif existing: self.delete_document(doc_id) # 按 doc_id 先删旧切片\nPointStruct(id=str(uuid.uuid5(NAMESPACE_URL, chunk.chunk_id)),\n            vector=vec, payload=chunk.to_payload())\nself.client.upsert(collection_name=..., points=points)`,
+        points: [
+          "首次建库直接读取 len(vectors[0]) 自动建集合，换 1024 维或 1536 维模型都不用手动改代码。",
+          "同名文件更新时先按 Filter(key='doc_id') 清空旧切片再 upsert 新切片，彻底杜绝文档改版后搜出过期旧片段。",
+          "使用 uuid5 确定性点 ID + 同时把 text 与元数据放进 payload，检索时无需反查外部数据库即可直接拿到自然语言原文。"
+        ],
+        callers: ["vs-embed", "web-ingest"], callees: []
+      },
+      {
+        id: "cli-ask", zone: "online", step: "B1", layer: "entry",
+        title: "scripts/ask.py · main()",
+        file: "simple_rag/scripts/ask.py · L24-66",
+        short: "命令行单次问答与白盒调试入口：支持覆盖 top_k/threshold/source，调用同步 ask() 并打印得分与 Prompt。",
+        badges: ["CLI 调试", "白盒打印"],
+        input: "question + --top-k / --threshold / --source / --show-prompt",
+        output: "终端回答 + 粗召回明细 + 可选完整 Prompt",
+        code: `with LocalVectorStore(cfg) as store:\n    engine = RAGEngine(store, cfg)\n    result = engine.ask(args.question, top_k=..., score_threshold=..., source_filter=...)`,
+        points: [
+          "适合开发阶段快速回归测试单条问题，尤其是 --show-prompt 可直接看到最终送进大模型的确切文本。",
+          "打印“粗召回 N 条 / 通过阈值入 Prompt M 条”，一目了然区分是召回漏了还是阈值挡住了。"
+        ],
+        callers: [], callees: ["cfg-load", "eng-ask"]
+      },
+      {
+        id: "web-ask", zone: "online", step: "B1'", layer: "entry",
+        title: "web/app.py · 多轮流式问答与白盒调试台",
+        file: "simple_rag/web/app.py · L143-223",
+        short: "读取侧边栏过滤/Top-K/阈值参数，先调用 prepare() 检索，再流式输出回答并渲染可展开调试面板。",
+        badges: ["Web 流式 UI", "★ 检索/生成拆步"],
+        input: "st.chat_input() + 侧边栏滑块 + session_state.messages",
+        output: "实时打字机回答 + _render_debug_panel()",
+        code: `prepared = engine.prepare(question, top_k=top_k, score_threshold=score_threshold, source_filter=source_filter)\nanswer_text = st.write_stream(engine.stream_answer(prepared, chat_history=history_for_llm))\n_render_debug_panel(debug_payload)`,
+        points: [
+          "刻意将 prepare() 与 stream_answer() 分两步调用：检索阶段显示 spinner，进入生成阶段立即流式吐字，用户体验更顺滑。",
+          "每条历史助手消息都会把 debug_payload 存入 st.session_state.messages，刷新或继续追问后依然能展开回看历史召回依据。"
+        ],
+        callers: [], callees: ["web-cache", "eng-prepare", "eng-stream"]
+      },
+      {
+        id: "vs-search", zone: "online", step: "B2", layer: "storage",
+        title: "LocalVectorStore.search()",
+        file: "simple_rag/rag/storage/vector_store.py · L292-346",
+        short: "校验建库与查询 Embedding 模型一致 → 问题向量化 → 元数据前置过滤 → Qdrant query_points 召回 Top-K。",
+        badges: ["★ 模型一致校验", "元数据前置过滤", "query_points"],
+        input: "query, top_k, source_filter",
+        output: "list[RetrievalHit]（按余弦相似度降序）",
+        code: `query_vec = self.embed_texts([query])[0]\nq_filter = Filter(must=[FieldCondition(key="source", match=MatchValue(value=source_filter))])\nresponse = self.client.query_points(\n    collection_name=..., query=query_vec, query_filter=q_filter, limit=top_k, with_payload=True)`,
+        points: [
+          "强制核对 manifest.json 里的建库模型与当前配置一致，确保“建库与提问使用同一 Embedding 向量空间”。",
+          "采用 Qdrant 新版 query_points 接口（兼容 qdrant-client 1.12+，避免旧版 search() 废弃报错）。",
+          "source_filter 直接下推为 Qdrant query_filter 前置过滤，先缩窄文档范围再算 Top-K，不会因为事后过滤导致召回条数缩水。"
+        ],
+        callers: ["eng-prepare"], callees: ["vs-embed", "data-contracts"]
+      },
+      {
+        id: "eng-prepare", zone: "online", step: "B3", layer: "retrieval",
+        title: "RAGEngine.prepare() [阈值拒答守门]",
+        file: "simple_rag/rag/retrieval/engine.py · L100-156",
+        short: "调用 store.search() 获取粗召回结果，按 score_threshold 过滤；全军覆没时直接短路拒答不调 LLM。",
+        badges: ["★ 低分硬拒答", "省 Token 防编造"],
+        input: "question, top_k, score_threshold=0.35, source_filter",
+        output: "PreparedQuery(refused=True/False, ...)",
+        code: `raw_hits = self.store.search(question, top_k=..., source_filter=source_filter)\nqualified = [h for h in raw_hits if h.score >= threshold]\nif not qualified:\n    return PreparedQuery(..., refused=True, refusal_message=f"资料未说明（最高相似度 {top_score:.3f} < {threshold:.2f}）")`,
+        points: [
+          "第一道防幻觉护栏：如果用户问了知识库里根本没有的内容（例如天气），最高相似度低于 0.35 会在代码层直接拦截。",
+          "触发拒答时 user_prompt 为空且不发起 LLM 请求，既零成本又杜绝大模型自由发挥编造答案。",
+          "即便触发拒答仍把 raw_hits 留在 PreparedQuery 中，方便用户在白盒面板排查是阈值设太高还是文档缺失。"
+        ],
+        callers: ["web-ask", "eng-ask"], callees: ["vs-search", "eng-assemble"]
+      },
+      {
+        id: "eng-assemble", zone: "online", step: "B4", layer: "retrieval",
+        title: "assemble_context() & build_user_prompt()",
+        file: "simple_rag/rag/retrieval/engine.py · L41-76",
+        short: "召回原文去重、按 6000 字符预算裁剪、挂载 [1][2] 出处头，并拼装最终发给模型的 User Prompt。",
+        badges: ["原文去重", "Token/字符预算", "[1][2] 编号"],
+        input: "qualified hits[], max_chars=6000",
+        output: "context_text, used_hits, user_prompt",
+        code: `header = f"[{idx}] 来源：{hit.format_source()}（{chunk_type}，相似度 {hit.score:.3f}）"\nif used_hits and total_chars + len(block) > max_chars:\n    break\n# 拼装：【参考资料】+ context_text +【用户问题】+ 标注要求`,
+        points: [
+          "用 seen_texts 过滤内容完全相同的冗余切片，避免挤占宝贵上下文预算。",
+          "条件 if used_hits and ... 保证哪怕单条超长切片超过预算，也至少保留第 1 条最相关证据，不会拼出空上下文。",
+          "显式为每条材料分配 [1]、[2] 编号与来源路径，与 SYSTEM_PROMPT 的逐条引用规则首尾呼应。"
+        ],
+        callers: ["eng-prepare"], callees: []
+      },
+      {
+        id: "eng-messages", zone: "online", step: "B5", layer: "retrieval",
+        title: "RAGEngine._build_messages() & SYSTEM_PROMPT",
+        file: "simple_rag/rag/retrieval/engine.py · L13-18, L158-171",
+        short: "组装标准 Chat Messages：四条防幻觉系统指令 + 最近 4 条历史消息窗口 + 当前带证据的 user_prompt。",
+        badges: ["★ 四段式防幻觉", "历史滑窗裁剪"],
+        input: "PreparedQuery, chat_history",
+        output: "list[dict] (OpenAI messages 协议)",
+        code: `messages = [{"role": "system", "content": SYSTEM_PROMPT}]\nif chat_history:\n    for item in chat_history[-4:]:  # 仅保留最近 2 轮问答\n        messages.append({"role": role, "content": content})\nmessages.append({"role": "user", "content": prepared.user_prompt})`,
+        points: [
+          "SYSTEM_PROMPT 明确 4 条约束：①证据边界不外推 ②结论标 [1][2] ③数值/型号/版本冲突忠实原文 ④无依据直答“资料未说明”。",
+          "chat_history[-4:] 只带最近 2 轮历史，既支持指代追问，又防止过长历史对话稀释本次新召回的【参考资料】权重。"
+        ],
+        callers: ["eng-ask", "eng-stream"], callees: []
+      },
+      {
+        id: "eng-ask", zone: "online", step: "B6", layer: "retrieval",
+        title: "RAGEngine.ask() [非流式同步生成]",
+        file: "simple_rag/rag/retrieval/engine.py · L173-199",
+        short: "封装 prepare() → 拒答短路 → 懒加载 LLM 客户端 → 低温度(0.1)同步生成完整 RAGResponse。",
+        badges: ["CLI / 评测入口", "temperature=0.1"],
+        input: "question + 检索参数 + chat_history",
+        output: "RAGResponse(answer, prepared)",
+        code: `prepared = self.prepare(question, ...)\nif prepared.refused:\n    return RAGResponse(answer=prepared.refusal_message, prepared=prepared)\nresp = self._get_llm_client().chat.completions.create(\n    model=self.cfg.llm_model, messages=..., temperature=self.cfg.llm_temperature)`,
+        points: [
+          "默认 temperature=0.1，抑制发散与随机采样，让知识库问答更稳定忠实原文。",
+          "适合命令行 ask.py 与后续自动化评测脚本批量跑题，一步拿到完整回答与白盒元数据。"
+        ],
+        callers: ["cli-ask"], callees: ["eng-prepare", "eng-messages"]
+      },
+      {
+        id: "eng-stream", zone: "online", step: "B6'", layer: "retrieval",
+        title: "RAGEngine.stream_answer() & _render_debug_panel()",
+        file: "engine.py:L201-224 · web/app.py:L36-64",
+        short: "以 stream=True 逐 token yield 给 Streamlit 实时打字机输出，随后渲染可展开的白盒召回与 Prompt 调试面板。",
+        badges: ["SSE 流式输出", "白盒调试面板"],
+        input: "PreparedQuery, chat_history",
+        output: "Iterator[str] + UI 调试卡片",
+        code: `if prepared.refused:\n    yield prepared.refusal_message; return\nstream = client.chat.completions.create(..., stream=True)\nfor chunk in stream:\n    if chunk.choices and chunk.choices[0].delta.content:\n        yield chunk.choices[0].delta.content`,
+        points: [
+          "安全判空 if not chunk.choices: continue，兼容部分 OpenAI 兼容服务商在最后一个 usage 统计包返回空 choices 的情况。",
+          "_render_debug_panel() 把每条召回片段标出“✅ 已注入 / ⚪ 低于阈值”并提供完整 Prompt Tab，大幅降低 Bad Case 排查成本。"
+        ],
+        callers: ["web-ask"], callees: ["eng-messages"]
+      }
+    ];
+
+    const GLOSSARY = [
+      { key: "BASE_DIR = Path(__file__).resolve().parents[1]", nodeId: "cfg-load", loc: "config.py:L12", desc: "锚定 simple_rag/ 根目录，从仓库根目录或子目录运行命令都能稳定定位 .env 与 vectordb/。" },
+      { key: "@st.cache_resource get_vector_store()", nodeId: "web-cache", loc: "app.py:L30", desc: "Qdrant 本地文件模式仅允许单进程单实例持锁，缓存单例防止 Streamlit 重跑报锁冲突。" },
+      { key: "indexed_model != cfg.embedding_model", nodeId: "vs-upsert-gate", loc: "vector_store.py:L210 / L308", desc: "在建库与检索两端强制校验 Embedding 模型一致，杜绝混用不同模型导致向量空间错位。" },
+      { key: "existing['file_hash'] == file_hash", nodeId: "vs-upsert-gate", loc: "vector_store.py:L219", desc: "基于文件内容 MD5 做增量判重，未变更文档直接跳过，省去重复调用 Embedding API 费用。" },
+      { key: "doc.element.body.iterchildren()", nodeId: "loader-parse", loc: "loader.py:L163", desc: "按 Word 底层 XML 顺序联合遍历段落(CT_P)与表格(CT_Tbl)，保持原文顺序与章节面包屑。" },
+      { key: "_split_markdown_table() 自动补表头", nodeId: "loader-split", loc: "loader.py:L112", desc: "超长表格按行切分时每块自动补齐前两行表头，避免后半段表格丢失列名语义。" },
+      { key: "embedding_text 与 text 分离存储", nodeId: "loader-split", loc: "loader.py:L386", desc: "向量化时拼入 [文档 | 章节 | 页码] 增强召回语义；payload['text'] 存纯净原文便于引用。" },
+      { key: "429 限流指数退避 + item.index 排序", nodeId: "vs-embed", loc: "vector_store.py:L150-157", desc: "按批大小 10 调 Embedding，乱序防御排序并在触发限流时自动等待重试最多 3 次。" },
+      { key: "先 delete_document(doc_id) 再 upsert", nodeId: "vs-persist", loc: "vector_store.py:L253-264", desc: "同名文档修订重入库时先删旧切片再写新切片，并用 uuid5 保证点 ID 确定性幂等。" },
+      { key: "query_points + 前置 Filter(source)", nodeId: "vs-search", loc: "vector_store.py:L319-333", desc: "使用新版 Qdrant 接口，将文档名过滤下推到向量检索前置阶段，避免事后过滤缩水。" },
+      { key: "score < score_threshold 直接拒答", nodeId: "eng-prepare", loc: "engine.py:L129-143", desc: "第一道防幻觉护栏：低分直接短路返回“资料未说明”，不调用 LLM、零编造、省 Token。" },
+      { key: "SYSTEM_PROMPT + chat_history[-4:]", nodeId: "eng-messages", loc: "engine.py:L13, L165", desc: "四段式强约束要求标注 [1][2] 出处，并截断历史仅保留最近 2 轮对话防止稀释当前证据。" }
+    ];
+
+    const LAYER_COLOR = {
+      config: "var(--c-config)",
+      entry: "var(--c-entry)",
+      indexing: "var(--c-indexing)",
+      storage: "var(--c-storage)",
+      retrieval: "var(--c-retrieval)"
+    };
+
+    const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+    let selectedId = "vs-upsert-gate";
+    let currentTab = "all";
+    let searchQuery = "";
+
+    function makeCard(node) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "flow-card";
+      btn.dataset.nodeId = node.id;
+      const accent = LAYER_COLOR[node.layer] || "var(--primary)";
+      const badgesHtml = node.badges.map(b => `<span class="badge ${b.startsWith('★') ? 'warn' : ''}">${b}</span>`).join("");
+      btn.innerHTML = `
+        <div class="card-top">
+          <span class="step-badge" style="background:${accent}">${node.step}</span>
+          <span class="card-file">${node.file.split("·")[0].trim()}</span>
+        </div>
+        <div class="card-title">${node.title}</div>
+        <p class="card-desc">${node.short}</p>
+        <div class="badges">${badgesHtml}</div>
+      `;
+      btn.addEventListener("click", () => selectNode(node.id));
+      return btn;
+    }
+
+    function makeArrow(text) {
+      const div = document.createElement("div");
+      div.className = "flow-arrow";
+      div.innerHTML = `<span class="line"></span><span class="label">↓ ${text}</span><span class="line"></span>`;
+      return div;
+    }
+
+    function renderDiagram() {
+      const gShared = document.getElementById("grid-shared");
+      gShared.innerHTML = "";
+      NODES.filter(n => n.zone === "shared").forEach(n => gShared.appendChild(makeCard(n)));
+
+      const fOff = document.getElementById("flow-offline");
+      fOff.innerHTML = "";
+      const off1 = document.createElement("div"); off1.className = "row-2";
+      off1.appendChild(makeCard(nodeMap["cli-ingest"]));
+      off1.appendChild(makeCard(nodeMap["web-ingest"]));
+      fOff.appendChild(off1);
+      fOff.appendChild(makeArrow("调用 store.upsert_file(file_path, force, progress_cb)"));
+
+      const off2 = document.createElement("div"); off2.className = "row-2";
+      off2.appendChild(makeCard(nodeMap["vs-upsert-gate"]));
+      off2.appendChild(makeCard(nodeMap["loader-parse"]));
+      fOff.appendChild(off2);
+      fOff.appendChild(makeArrow("未命中 MD5 缓存 → 解析出 _RawBlock[] → 分类切分 & 分批向量化落盘"));
+
+      const off3 = document.createElement("div"); off3.className = "row-3";
+      off3.appendChild(makeCard(nodeMap["loader-split"]));
+      off3.appendChild(makeCard(nodeMap["vs-embed"]));
+      off3.appendChild(makeCard(nodeMap["vs-persist"]));
+      fOff.appendChild(off3);
+
+      const fOn = document.getElementById("flow-online");
+      fOn.innerHTML = "";
+      const on1 = document.createElement("div"); on1.className = "row-2";
+      on1.appendChild(makeCard(nodeMap["cli-ask"]));
+      on1.appendChild(makeCard(nodeMap["web-ask"]));
+      fOn.appendChild(on1);
+      fOn.appendChild(makeArrow("进入 RAGEngine.prepare(question, top_k, score_threshold, source_filter)"));
+
+      const on2 = document.createElement("div"); on2.className = "row-3";
+      on2.appendChild(makeCard(nodeMap["vs-search"]));
+      on2.appendChild(makeCard(nodeMap["eng-prepare"]));
+      on2.appendChild(makeCard(nodeMap["eng-assemble"]));
+      fOn.appendChild(on2);
+      fOn.appendChild(makeArrow("通过相似度阈值 → 构造防幻觉 Messages → 同步或流式调用大模型"));
+
+      const on3 = document.createElement("div"); on3.className = "row-3";
+      on3.appendChild(makeCard(nodeMap["eng-messages"]));
+      on3.appendChild(makeCard(nodeMap["eng-ask"]));
+      on3.appendChild(makeCard(nodeMap["eng-stream"]));
+      fOn.appendChild(on3);
+
+      const gBody = document.getElementById("glossary-body");
+      gBody.innerHTML = "";
+      GLOSSARY.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td style="font-family:Consolas,monospace;font-weight:700">${item.key}</td><td style="font-family:Consolas,monospace;color:var(--link);white-space:nowrap">${item.loc}</td><td style="color:var(--muted)">${item.desc}</td>`;
+        tr.addEventListener("click", () => selectNode(item.nodeId));
+        gBody.appendChild(tr);
+      });
+    }
+
+    function selectNode(id) {
+      const node = nodeMap[id];
+      if (!node) return;
+      selectedId = id;
+      document.querySelectorAll(".flow-card").forEach(el => el.classList.toggle("is-selected", el.dataset.nodeId === id));
+      const stepEl = document.getElementById("detail-step");
+      stepEl.textContent = node.step;
+      stepEl.style.background = LAYER_COLOR[node.layer] || "var(--primary)";
+      document.getElementById("detail-title").textContent = node.title;
+      document.getElementById("detail-file").textContent = node.file;
+      document.getElementById("detail-summary").textContent = node.short;
+      document.getElementById("detail-input").textContent = node.input;
+      document.getElementById("detail-output").textContent = node.output;
+      document.getElementById("detail-code").textContent = node.code;
+      document.getElementById("detail-tags").innerHTML = node.badges.map(b => `<span class="badge ${b.startsWith('★') ? 'warn' : ''}">${b}</span>`).join("");
+      document.getElementById("detail-points").innerHTML = node.points.map(p => `<li>${p}</li>`).join("");
+
+      function renderLinks(boxId, ids) {
+        const box = document.getElementById(boxId);
+        box.innerHTML = "";
+        if (!ids.length) {
+          box.innerHTML = `<span style="color:var(--muted)">无（起点或终点）</span>`;
+          return;
+        }
+        ids.forEach(cid => {
+          const t = nodeMap[cid];
+          if (!t) return;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "jump-btn";
+          b.textContent = `${t.step} ${t.title.split(" ")[0]}`;
+          b.addEventListener("click", () => {
+            if (currentTab !== "all" && currentTab !== t.zone && t.zone !== "shared") setTab("all");
+            selectNode(cid);
+          });
+          box.appendChild(b);
+        });
+      }
+      renderLinks("detail-callers", node.callers);
+      renderLinks("detail-callees", node.callees);
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("zone-shared").classList.toggle("hidden", tab === "glossary");
+      document.getElementById("zone-offline").classList.toggle("hidden", !(tab === "all" || tab === "offline"));
+      document.getElementById("zone-online").classList.toggle("hidden", !(tab === "all" || tab === "online"));
+      document.getElementById("zone-glossary").classList.toggle("hidden", tab !== "glossary");
+    }
+
+    function applySearch() {
+      const q = searchQuery.trim().toLowerCase();
+      document.getElementById("clear-search").classList.toggle("hidden", !q);
+      let firstHit = null;
+      document.querySelectorAll(".flow-card").forEach(el => {
+        const n = nodeMap[el.dataset.nodeId];
+        const hay = `${n.step} ${n.title} ${n.file} ${n.short} ${n.badges.join(" ")} ${n.code} ${n.points.join(" ")}`.toLowerCase();
+        const ok = !q || hay.includes(q);
+        el.classList.toggle("is-dimmed", !ok);
+        if (q && ok && !firstHit) firstHit = n.id;
+      });
+      if (firstHit) selectNode(firstHit);
+    }
+
+    document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    const inp = document.getElementById("search-input");
+    inp.addEventListener("input", e => { searchQuery = e.target.value; applySearch(); });
+    document.getElementById("clear-search").addEventListener("click", () => { searchQuery = ""; inp.value = ""; applySearch(); });
+
+    renderDiagram();
+    setTab("all");
+    selectNode(selectedId);
+  </script>
+</body>
+</html>

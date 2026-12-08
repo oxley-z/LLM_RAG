@@ -1,0 +1,500 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="1560" viewBox="0 0 1840 1560">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B" />
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.07" />
+    </filter>
+  </defs>
+
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; }
+    .mono { font-family: Consolas, "Cascadia Code", "Microsoft YaHei", monospace; }
+    .h1 { font-size: 26px; font-weight: 700; fill: #0F172A; }
+    .sub { font-size: 13.5px; fill: #475569; }
+    .zone-t { font-size: 16px; font-weight: 700; }
+    .zone-m { font-size: 12px; fill: #475569; }
+    .c-step { font-size: 11.5px; font-weight: 700; fill: #FFFFFF; }
+    .c-file { font-size: 11px; fill: #64748B; }
+    .c-fn { font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+    .c-body { font-size: 12px; fill: #334155; }
+    .c-code { font-size: 11.5px; font-weight: 700; fill: #1E40AF; }
+    .c-warn { font-size: 11.5px; font-weight: 700; fill: #B45309; }
+    .c-ok { font-size: 11.5px; font-weight: 700; fill: #047857; }
+    .edge-t { font-size: 11.5px; font-weight: 600; fill: #334155; }
+    .note-h { font-size: 12.5px; font-weight: 700; fill: #92400E; }
+    .note-b { font-size: 11.5px; fill: #78350F; }
+    .foot { font-size: 12px; fill: #475569; }
+  </style>
+
+  
+  <rect width="1840" height="1560" fill="#F8FAFC" />
+
+  
+  <text x="920" y="42" text-anchor="middle" class="h1" font-size="24" font-weight="700" fill="#0F172A">simple_rag 函数级代码执行流程图与核心代码注解</text>
+  <text x="920" y="66" text-anchor="middle" class="sub" font-size="13" fill="#475569">完整追踪离线建库（Offline Indexing）与在线问答（Online Q&amp;A）全部 7 个源码模块 · 标注关键函数签名、数据流与防踩坑设计含义</text>
+
+  
+  <g transform="translate(565, 78)">
+    <rect x="0" y="0" width="96" height="22" rx="11" fill="#E0F2FE" stroke="#7DD3FC" />
+    <circle cx="14" cy="11" r="4.5" fill="#0284C7" />
+    <text x="24" y="15" font-size="11.5" fill="#0369A1" font-weight="600">入口层 UI/CLI</text>
+
+    <rect x="106" y="0" width="94" height="22" rx="11" fill="#DBEAFE" stroke="#93C5FD" />
+    <circle cx="120" cy="11" r="4.5" fill="#2563EB" />
+    <text x="130" y="15" font-size="11.5" fill="#1D4ED8" font-weight="600">解析与分块</text>
+
+    <rect x="210" y="0" width="94" height="22" rx="11" fill="#E0E7FF" stroke="#A5B4FC" />
+    <circle cx="224" cy="11" r="4.5" fill="#4F46E5" />
+    <text x="234" y="15" font-size="11.5" fill="#4338CA" font-weight="600">向量库存储</text>
+
+    <rect x="314" y="0" width="94" height="22" rx="11" fill="#D1FAE5" stroke="#6EE7B7" />
+    <circle cx="328" cy="11" r="4.5" fill="#059669" />
+    <text x="338" y="15" font-size="11.5" fill="#047857" font-weight="600">检索与生成</text>
+
+    <rect x="418" y="0" width="110" height="22" rx="11" fill="#FEF3C7" stroke="#FCD34D" />
+    <circle cx="432" cy="11" r="4.5" fill="#D97706" />
+    <text x="442" y="15" font-size="11.5" fill="#B45309" font-weight="600">★ 关键护栏设计</text>
+
+    <rect x="538" y="0" width="172" height="22" rx="11" fill="#F1F5F9" stroke="#CBD5E1" />
+    <text x="550" y="15" font-size="11.5" fill="#475569" font-weight="600">虚线 = 配置注入 / 跨层引用</text>
+  </g>
+
+  
+  <rect x="32" y="114" width="1776" height="114" rx="14" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.6" />
+  <rect x="48" y="126" width="76" height="22" rx="6" fill="#475569" />
+  <text x="86" y="141" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">SHARED</text>
+  <text x="134" y="142" class="zone-t" fill="#1E293B" font-size="15.5" font-weight="700">共享配置层、数据契约与本地存储基础设施（同时服务阶段 A 与阶段 B）</text>
+
+  
+  <rect x="48" y="156" width="568" height="60" rx="9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" filter="url(#shadow)" />
+  <rect x="58" y="164" width="28" height="18" rx="4" fill="#475569" />
+  <text x="72" y="177" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">S1</text>
+  <text x="94" y="177" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">rag/config.py · load_config() / validate_api_config()</text>
+  <text x="58" y="196" class="c-body" font-size="11.5" fill="#334155"><tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">BASE_DIR=parents[1]</tspan> 锚定 simple_rag/，任意目录运行不迷路；<tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">load_dotenv(override=True)</tspan> 热重载 .env</text>
+  <text x="58" y="211" class="c-body" font-size="11.5" fill="#334155">支持 LLM_* / EMBEDDING_* 独立覆盖通用密钥（可跨平台混搭），请求前自动拦截空值与占位符 Key</text>
+
+  
+  <rect x="636" y="156" width="568" height="60" rx="9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" filter="url(#shadow)" />
+  <rect x="646" y="164" width="28" height="18" rx="4" fill="#475569" />
+  <text x="660" y="177" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">S2</text>
+  <text x="682" y="177" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">核心数据契约（DocumentChunk / RetrievalHit / PreparedQuery）</text>
+  <text x="646" y="196" class="c-body" font-size="11.5" fill="#334155"><tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">DocumentChunk</tspan> 分离原文 text 与带章节前缀的 embedding_text；<tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">RetrievalHit.format_source()</tspan> 统一出处</text>
+  <text x="646" y="211" class="c-body" font-size="11.5" fill="#334155"><tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">PreparedQuery</tspan> 同时保留粗召回 raw_hits、过阈值 used_hits 与 user_prompt，支撑白盒调试面板</text>
+
+  
+  <rect x="1224" y="156" width="568" height="60" rx="9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" filter="url(#shadow)" />
+  <rect x="1234" y="164" width="28" height="18" rx="4" fill="#0284C7" />
+  <text x="1248" y="177" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">S3</text>
+  <text x="1270" y="177" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">web/app.py · @st.cache_resource get_vector_store()</text>
+  <text x="1234" y="196" class="c-body" font-size="11.5" fill="#334155"><tspan class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">★ 单例防锁：</tspan>Qdrant 本地模式仅允许单实例持 vectordb/.lock，缓存防重跑冲突</text>
+  <text x="1234" y="211" class="c-body" font-size="11.5" fill="#334155">持久化介质：vectordb/collection/rag_chunks/storage.sqlite + vectordb/manifest.json + data/ 上传缓存</text>
+
+  
+  <rect x="32" y="244" width="1776" height="584" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.8" />
+  <rect x="48" y="258" width="68" height="24" rx="6" fill="#2563EB" />
+  <text x="82" y="274" text-anchor="middle" class="c-step" font-size="11.5" font-weight="700" fill="#FFFFFF">阶段 A</text>
+  <text x="126" y="276" class="zone-t" fill="#1E3A8A" font-size="15.5" font-weight="700">离线数据准备与增量建库链路（Offline Indexing：解析 → 结构化分块 → 分批向量化 → Qdrant 落盘）</text>
+  <text x="1792" y="275" text-anchor="end" class="zone-m mono" font-size="11.5" fill="#475569">ingest.py / app.py → vector_store.py → loader.py → vectordb/</text>
+
+  
+  
+  <rect x="48" y="296" width="380" height="186" rx="10" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="48" y="296" width="380" height="32" rx="10" fill="#E0F2FE" />
+  <rect x="48" y="316" width="380" height="12" fill="#E0F2FE" />
+  <rect x="58" y="303" width="32" height="19" rx="4" fill="#0284C7" />
+  <text x="74" y="316" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">A1</text>
+  <text x="98" y="317" class="c-fn" font-size="13" font-weight="700" fill="#0F172A">双入口触发（CLI 与 Web 上传）</text>
+
+  <text x="60" y="346" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">1. scripts/ingest.py · main() / collect_files()</text>
+  <text x="60" y="364" class="c-body" font-size="11.5" fill="#334155">· 解析 targets 与 --force，注入 PROJECT_ROOT 到 sys.path</text>
+  <text x="60" y="381" class="c-body" font-size="11.5" fill="#334155">· 递归扫描 .docx/.pdf/.md/.txt，dict.fromkeys() 保序去重</text>
+  <text x="60" y="398" class="c-body" font-size="11.5" fill="#334155">· with LocalVectorStore(cfg) 自动 close() 释放本地文件锁</text>
+  <line x1="60" y1="409" x2="416" y2="409" stroke="#E2E8F0" stroke-width="1" />
+  <text x="60" y="427" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">2. web/app.py · 侧边栏上传 / 删除按钮 (L86-141)</text>
+  <text x="60" y="445" class="c-body" font-size="11.5" fill="#334155">· 上传流落盘到 simple_rag/data/，复用单例 store 调 upsert_file()</text>
+  <text x="60" y="462" class="c-body" font-size="11.5" fill="#334155">· progress_cb 实时写进度到 st.status；删按钮调 delete_document()</text>
+
+  
+  <line x1="428" y1="389" x2="474" y2="389" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)" />
+  <rect x="431" y="366" width="42" height="17" rx="4" fill="#EFF6FF" />
+  <text x="451" y="378" text-anchor="middle" class="edge-t mono" font-size="11" font-weight="600" fill="#334155">upsert</text>
+
+  
+  <rect x="476" y="296" width="424" height="186" rx="10" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="476" y="296" width="424" height="32" rx="10" fill="#E0E7FF" />
+  <rect x="476" y="316" width="424" height="12" fill="#E0E7FF" />
+  <rect x="486" y="303" width="32" height="19" rx="4" fill="#4F46E5" />
+  <text x="502" y="316" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">A2</text>
+  <text x="526" y="317" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">LocalVectorStore.upsert_file() [守门]</text>
+  <text x="888" y="316" text-anchor="end" class="c-file mono" font-size="10.5" fill="#64748B">vector_store.py:L191</text>
+
+  <text x="488" y="346" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">make_doc_id(source_name)</tspan>：文件名 MD5 前 16 位作稳定文档 ID</text>
+  <text x="488" y="364" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">compute_file_hash(path)</tspan>：64KB 分块计算文件内容 MD5 指纹</text>
+  <text x="488" y="384" class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">★ 模型一致性护栏 (L207-216)：</text>
+  <text x="488" y="401" class="c-body" font-size="11.5" fill="#334155">  核对 manifest.embedding_model != cfg.embedding_model 直接抛错，</text>
+  <text x="488" y="417" class="c-body" font-size="11.5" fill="#334155">  严防不同向量模型混入同一集合导致向量空间错位</text>
+  <text x="488" y="437" class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">★ MD5 增量短路 (L219-226)：</text>
+  <text x="488" y="454" class="c-body" font-size="11.5" fill="#334155">  existing["file_hash"] == file_hash 且非 --force → 直接返回</text>
+  <text x="488" y="470" class="c-body" font-size="11.5" fill="#334155">  <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">status="skipped"</tspan>，零 Embedding API 费用重复跑目录</text>
+
+  
+  <line x1="900" y1="389" x2="946" y2="389" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)" />
+  <text x="922" y="378" text-anchor="middle" class="edge-t" font-size="11" font-weight="600" fill="#334155">未跳过</text>
+
+  
+  <rect x="948" y="296" width="410" height="186" rx="10" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="948" y="296" width="410" height="32" rx="10" fill="#DBEAFE" />
+  <rect x="948" y="316" width="410" height="12" fill="#DBEAFE" />
+  <rect x="958" y="303" width="32" height="19" rx="4" fill="#2563EB" />
+  <text x="974" y="316" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">A3</text>
+  <text x="998" y="317" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">load_and_chunk_file() → _load_*_blocks()</text>
+  <text x="1346" y="316" text-anchor="end" class="c-file mono" font-size="10.5" fill="#64748B">loader.py:L141-364</text>
+
+  <text x="960" y="346" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">· .docx → _load_docx_blocks() (L141)</text>
+  <text x="960" y="363" class="c-body" font-size="11.5" fill="#334155">  遍历 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">doc.element.body.iterchildren()</tspan> 严格保序读段落与表格</text>
+  <text x="960" y="380" class="c-body" font-size="11.5" fill="#334155">  _extract_heading_level() 识别中英文标题维护栈式 section_path</text>
+  <text x="960" y="397" class="c-body" font-size="11.5" fill="#334155">  _table_to_markdown() 将 Word 表格转干净 Markdown 表格</text>
+  <text x="960" y="418" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">· .pdf → _load_pdf_blocks() (L195)</text>
+  <text x="960" y="435" class="c-body" font-size="11.5" fill="#334155">  pymupdf.open() 逐页提取纯文本，保留精确 page=idx+1 页码</text>
+  <text x="960" y="455" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">· .md / .txt → _load_text_blocks() (L214)</text>
+  <text x="960" y="472" class="c-body" font-size="11.5" fill="#334155">  UTF-8 失败自动降级 GBK 容错，按 # 标题层级维护章节路径</text>
+
+  
+  <line x1="1358" y1="389" x2="1404" y2="389" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)" />
+  <text x="1380" y="378" text-anchor="middle" class="edge-t mono" font-size="11" font-weight="600" fill="#334155">Blocks</text>
+
+  
+  <rect x="1406" y="296" width="386" height="186" rx="10" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="1406" y="296" width="386" height="32" rx="10" fill="#DBEAFE" />
+  <rect x="1406" y="316" width="386" height="12" fill="#DBEAFE" />
+  <rect x="1416" y="303" width="32" height="19" rx="4" fill="#2563EB" />
+  <text x="1432" y="316" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">A4</text>
+  <text x="1456" y="317" class="c-fn" font-size="13" font-weight="700" fill="#0F172A">分类分块与语境前缀增强</text>
+  <text x="1780" y="316" text-anchor="end" class="c-file mono" font-size="10.5" fill="#64748B">loader.py:L112-405</text>
+
+  <text x="1418" y="346" class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">★ 表格块 → _split_markdown_table() (L112)</text>
+  <text x="1418" y="363" class="c-body" font-size="11.5" fill="#334155">  超长表格按行切分，每块自动补齐前两行表头防失义</text>
+  <text x="1418" y="384" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">· 正文块 → recursive_split_text() (L297)</text>
+  <text x="1418" y="401" class="c-body" font-size="11.5" fill="#334155">  段落 → _split_long_piece(中英句末标点) → _hard_window_split</text>
+  <text x="1418" y="418" class="c-body" font-size="11.5" fill="#334155">  三级兜底切分，块间保留 chunk_overlap=80 防边界断句</text>
+  <text x="1418" y="439" class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">★ 语境增强前缀 (L381-386)：</text>
+  <text x="1418" y="456" class="c-body" font-size="11.5" fill="#334155">  <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">embedding_text</tspan>="[文档|章节|页码]\n"+piece 提召回率</text>
+  <text x="1418" y="472" class="c-body" font-size="11.5" fill="#334155">  同时保留纯净 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">text</tspan> 存入 payload，产出 DocumentChunk[]</text>
+
+  
+  <path d="M 1599 482 L 1599 502 L 266 502 L 266 520" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)" />
+  <rect x="740" y="492" width="380" height="20" rx="10" fill="#DBEAFE" stroke="#93C5FD" />
+  <text x="930" y="506" text-anchor="middle" class="edge-t mono" font-size="11" font-weight="600" fill="#334155">返回 list[DocumentChunk] → 回到 upsert_file() 执行向量化与入库</text>
+
+  
+  
+  <rect x="48" y="522" width="436" height="178" rx="10" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="48" y="522" width="436" height="32" rx="10" fill="#E0E7FF" />
+  <rect x="48" y="542" width="436" height="12" fill="#E0E7FF" />
+  <rect x="58" y="529" width="32" height="19" rx="4" fill="#4F46E5" />
+  <text x="74" y="542" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">A5</text>
+  <text x="98" y="543" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">LocalVectorStore.embed_texts()</text>
+  <text x="472" y="542" text-anchor="end" class="c-file mono" font-size="10.5" fill="#64748B">vector_store.py:L127</text>
+
+  <text x="60" y="572" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">_get_openai_client()</tspan> 懒加载并校验 EMBEDDING_API_KEY</text>
+  <text x="60" y="590" class="c-body" font-size="11.5" fill="#334155">· 按 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">embedding_batch_size=10</tspan> 分批调 client.embeddings.create()</text>
+  <text x="60" y="607" class="c-body" font-size="11.5" fill="#334155">  （匹配阿里云百炼单次上限 10 条，避免 400 超限报错）</text>
+  <text x="60" y="626" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">sorted(resp.data, key=lambda x: x.index)</tspan> 显式排序防乱序错位</text>
+  <text x="60" y="646" class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">★ 429 限流退避重试 (L153-158)：</text>
+  <text x="60" y="663" class="c-body" font-size="11.5" fill="#334155">  捕获 429/rate/limit 执行 time.sleep(1.5*(attempt+1)) 重试 3 次</text>
+  <text x="60" y="681" class="c-body" font-size="11.5" fill="#334155">· 预留 _custom_embed_fn 钩子，支持离线冒烟测试零成本 Mock</text>
+
+  
+  <line x1="484" y1="611" x2="530" y2="611" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)" />
+  <text x="506" y="600" text-anchor="middle" class="edge-t mono" font-size="11" font-weight="600" fill="#334155">vecs</text>
+
+  
+  <rect x="532" y="522" width="388" height="178" rx="10" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="532" y="522" width="388" height="32" rx="10" fill="#E0E7FF" />
+  <rect x="532" y="542" width="388" height="12" fill="#E0E7FF" />
+  <rect x="542" y="529" width="32" height="19" rx="4" fill="#4F46E5" />
+  <text x="558" y="542" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">A6</text>
+  <text x="582" y="543" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">_ensure_collection() &amp; delete_document()</text>
+  <text x="908" y="542" text-anchor="end" class="c-file mono" font-size="10.5" fill="#64748B">L164, L171</text>
+
+  <text x="544" y="572" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">· _ensure_collection(vector_size=len(vectors[0]))</text>
+  <text x="544" y="590" class="c-body" font-size="11.5" fill="#334155">  首次入库按返回维度自动创建 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">Distance.COSINE</tspan> 集合，</text>
+  <text x="544" y="607" class="c-body" font-size="11.5" fill="#334155">  无需硬编码维度（自动适配 1024/1536/任意维度模型）</text>
+  <text x="544" y="629" class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">★ 同名文档更新清理 (L253-254)：</text>
+  <text x="544" y="647" class="c-body" font-size="11.5" fill="#334155">  若 existing 存在 → 先调 delete_document(doc_id) 按</text>
+  <text x="544" y="664" class="c-body" font-size="11.5" fill="#334155">  <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">Filter(key="doc_id")</tspan> 清空全部旧切片，杜绝新旧条款共存</text>
+  <text x="544" y="682" class="c-body" font-size="11.5" fill="#334155">  同时删除 manifest 中对应旧条目保持元数据同步</text>
+
+  
+  <line x1="920" y1="611" x2="966" y2="611" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)" />
+  <text x="942" y="600" text-anchor="middle" class="edge-t mono" font-size="11" font-weight="600" fill="#334155">Points</text>
+
+  
+  <rect x="968" y="522" width="424" height="178" rx="10" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="968" y="522" width="424" height="32" rx="10" fill="#E0E7FF" />
+  <rect x="968" y="542" width="424" height="12" fill="#E0E7FF" />
+  <rect x="978" y="529" width="32" height="19" rx="4" fill="#4F46E5" />
+  <text x="994" y="542" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">A7</text>
+  <text x="1018" y="543" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">client.upsert(PointStruct[])</text>
+  <text x="1380" y="542" text-anchor="end" class="c-file mono" font-size="10.5" fill="#64748B">vector_store.py:L256</text>
+
+  <text x="980" y="572" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">id = str(uuid.uuid5(NAMESPACE_URL, chunk_id))</tspan></text>
+  <text x="980" y="589" class="c-body" font-size="11.5" fill="#334155">  确定性 UUID 主键，保证重跑写入幂等不产生重复点</text>
+  <text x="980" y="610" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">vector = vec</tspan>（由 embedding_text 生成的高维浮点向量）</text>
+  <text x="980" y="631" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">payload = chunk.to_payload()</tspan>（向量不可逆，原文随点同存）：</text>
+  <text x="980" y="648" class="c-body" font-size="11.5" fill="#334155">  含纯净 text + doc_id / title / source / section_path /</text>
+  <text x="980" y="665" class="c-body" font-size="11.5" fill="#334155">  page / chunk_type / chunk_index / file_hash</text>
+  <text x="980" y="683" class="c-body" font-size="11.5" fill="#334155">· 持久化落盘至 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">vectordb/collection/rag_chunks/storage.sqlite</tspan></text>
+
+  
+  <line x1="1392" y1="611" x2="1438" y2="611" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)" />
+  <text x="1414" y="600" text-anchor="middle" class="edge-t" font-size="11" font-weight="600" fill="#334155">提交</text>
+
+  
+  <rect x="1440" y="522" width="352" height="178" rx="10" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="1440" y="522" width="352" height="32" rx="10" fill="#E0E7FF" />
+  <rect x="1440" y="542" width="352" height="12" fill="#E0E7FF" />
+  <rect x="1450" y="529" width="32" height="19" rx="4" fill="#4F46E5" />
+  <text x="1466" y="542" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">A8</text>
+  <text x="1490" y="543" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">_save_manifest() &amp; 返回统计</text>
+  <text x="1780" y="542" text-anchor="end" class="c-file mono" font-size="10.5" fill="#64748B">L266-288</text>
+
+  <text x="1452" y="572" class="c-body" font-size="11.5" fill="#334155">· 写入 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">vectordb/manifest.json</tspan>：</text>
+  <text x="1452" y="590" class="c-body" font-size="11.5" fill="#334155">  记录全局 embedding_model 与 vector_size</text>
+  <text x="1452" y="608" class="c-body" font-size="11.5" fill="#334155">  记录文档 doc_id → file_hash / chunk_count / updated_at</text>
+  <text x="1452" y="630" class="c-body" font-size="11.5" fill="#334155">· 返回结果字典供 CLI 汇总 / Web 状态框展示：</text>
+  <text x="1452" y="648" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">  {"status": "indexed", "chunk_count": N,</text>
+  <text x="1452" y="665" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">   "vector_size": 1024, "elapsed_sec": ...}</text>
+  <text x="1452" y="683" class="c-body" font-size="11.5" fill="#334155">· 列表展示与过滤选项均通过 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">list_documents()</tspan> 读取此清单</text>
+
+  
+  <rect x="48" y="716" width="1744" height="96" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.4" />
+  <text x="64" y="738" class="note-h" font-size="12" font-weight="700" fill="#92400E">★ 阶段 A 核心代码设计注解（为什么这样写？）</text>
+  <line x1="628" y1="748" x2="628" y2="800" stroke="#FDE68A" stroke-width="1.5" />
+  <line x1="1216" y1="748" x2="1216" y2="800" stroke="#FDE68A" stroke-width="1.5" />
+
+  <text x="64" y="761" class="note-h" font-size="12" font-weight="700" fill="#92400E">1. 为什么分离 embedding_text 与 text？</text>
+  <text x="64" y="780" class="note-b" font-size="11.3" fill="#78350F">切片脱离原文易丢主语，向量化前拼入 [文档|章节|页码] 显著提升召回率；</text>
+  <text x="64" y="797" class="note-b" font-size="11.3" fill="#78350F">而 payload["text"] 存纯净原文，避免模型把拼接前缀当成正文复述。</text>
+
+  <text x="644" y="761" class="note-h" font-size="12" font-weight="700" fill="#92400E">2. 为什么需要额外的 manifest.json？</text>
+  <text x="644" y="780" class="note-b" font-size="11.3" fill="#78350F">Qdrant 点集合不适合每次全表扫 MD5；manifest 提供 O(1) 增量判重、</text>
+  <text x="644" y="797" class="note-b" font-size="11.3" fill="#78350F">文档清单展示，并锁死 embedding_model 防止换模型导致向量空间错位。</text>
+
+  <text x="1232" y="761" class="note-h" font-size="12" font-weight="700" fill="#92400E">3. 为什么手写 XML 保序与表格补表头？</text>
+  <text x="1232" y="780" class="note-b" font-size="11.3" fill="#78350F">默认 Docx 解析把表格和段落拆开且切块会丢表头；手写解析保证</text>
+  <text x="1232" y="797" class="note-b" font-size="11.3" fill="#78350F">表格归属正确章节，长表格切分后每块仍自带完整表头列名。</text>
+
+  
+  <rect x="32" y="844" width="1776" height="608" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.8" />
+  <rect x="48" y="858" width="68" height="24" rx="6" fill="#059669" />
+  <text x="82" y="874" text-anchor="middle" class="c-step" font-size="11.5" font-weight="700" fill="#FFFFFF">阶段 B</text>
+  <text x="126" y="876" class="zone-t" fill="#065F46" font-size="15.5" font-weight="700">在线检索、防幻觉组装与生成链路（Online Q&amp;A：问题向量化 → 过滤召回 → 阈值拒答 → 出处组装 → LLM 生成）</text>
+  <text x="1792" y="875" text-anchor="end" class="zone-m mono" font-size="11.5" fill="#475569">ask.py / app.py → RAGEngine.prepare() → store.search() → ask() / stream_answer()</text>
+
+  
+  
+  <rect x="48" y="896" width="380" height="188" rx="10" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="48" y="896" width="380" height="32" rx="10" fill="#E0F2FE" />
+  <rect x="48" y="916" width="380" height="12" fill="#E0F2FE" />
+  <rect x="58" y="903" width="32" height="19" rx="4" fill="#0284C7" />
+  <text x="74" y="916" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">B1</text>
+  <text x="98" y="917" class="c-fn" font-size="13" font-weight="700" fill="#0F172A">在线提问双入口（CLI 同步 / Web 流式）</text>
+
+  <text x="60" y="946" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">1. scripts/ask.py · main() (L24-66)</text>
+  <text x="60" y="964" class="c-body" font-size="11.5" fill="#334155">· 解析 question、--top-k、--threshold、--source、--show-prompt</text>
+  <text x="60" y="981" class="c-body" font-size="11.5" fill="#334155">· 一步调 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">RAGEngine.ask()</tspan>，终端输出回答 + 召回分 + Prompt</text>
+  <line x1="60" y1="993" x2="416" y2="993" stroke="#E2E8F0" stroke-width="1" />
+  <text x="60" y="1011" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">2. web/app.py · 聊天对话主流程 (L169-223)</text>
+  <text x="60" y="1029" class="c-body" font-size="11.5" fill="#334155">· 读侧边栏 source_filter / top_k / score_threshold 与对话历史</text>
+  <text x="60" y="1046" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">★ 拆步执行：</tspan>先 spinner 调 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">prepare()</tspan>，再 st.write_stream()</text>
+  <text x="60" y="1063" class="c-body" font-size="11.5" fill="#334155">  流式吐字，最后渲染 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">_render_debug_panel()</tspan> 并存 session</text>
+
+  
+  <line x1="428" y1="990" x2="474" y2="990" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)" />
+  <text x="450" y="979" text-anchor="middle" class="edge-t mono" font-size="11" font-weight="600" fill="#334155">search</text>
+
+  
+  <rect x="476" y="896" width="430" height="188" rx="10" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="476" y="896" width="430" height="32" rx="10" fill="#E0E7FF" />
+  <rect x="476" y="916" width="430" height="12" fill="#E0E7FF" />
+  <rect x="486" y="903" width="32" height="19" rx="4" fill="#4F46E5" />
+  <text x="502" y="916" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">B2</text>
+  <text x="526" y="917" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">LocalVectorStore.search()</text>
+  <text x="894" y="916" text-anchor="end" class="c-file mono" font-size="10.5" fill="#64748B">vector_store.py:L292</text>
+
+  <text x="488" y="946" class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">★ 建库/查询模型一致校验 (L303-313)：</text>
+  <text x="488" y="963" class="c-body" font-size="11.5" fill="#334155">  若 manifest.embedding_model != cfg.embedding_model 立即报错</text>
+  <text x="488" y="982" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">query_vec = self.embed_texts([query])[0]</tspan>（同空间向量化）</text>
+  <text x="488" y="1001" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-ok" font-size="11.5" font-weight="700" fill="#047857">前置元数据过滤：</tspan>source_filter 下推为 Qdrant</text>
+  <text x="488" y="1018" class="c-body" font-size="11.5" fill="#334155">  <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">Filter(must=[FieldCondition(key="source", match=...)])</tspan></text>
+  <text x="488" y="1037" class="c-body" font-size="11.5" fill="#334155">· 调用新版 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">client.query_points(..., limit=top_k, with_payload=True)</tspan></text>
+  <text x="488" y="1055" class="c-body" font-size="11.5" fill="#334155">· 解包 payload["text"] 与余弦得分，封装为 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">list[RetrievalHit]</tspan></text>
+  <text x="488" y="1072" class="c-body" font-size="11.5" fill="#334155">  （按相似度降序排列，若集合不存在直接返回空列表）</text>
+
+  
+  <line x1="906" y1="990" x2="952" y2="990" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)" />
+  <text x="928" y="979" text-anchor="middle" class="edge-t mono" font-size="11" font-weight="600" fill="#334155">raw_hits</text>
+
+  
+  <rect x="954" y="896" width="406" height="188" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.8" filter="url(#shadow)" />
+  <rect x="954" y="896" width="406" height="32" rx="10" fill="#FEF3C7" />
+  <rect x="954" y="916" width="406" height="12" fill="#FEF3C7" />
+  <rect x="964" y="903" width="32" height="19" rx="4" fill="#D97706" />
+  <text x="980" y="916" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">B3</text>
+  <text x="1004" y="917" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">RAGEngine.prepare() [★ 拒答护栏]</text>
+  <text x="1348" y="916" text-anchor="end" class="c-file mono" font-size="10.5" fill="#64748B">engine.py:L100-143</text>
+
+  <text x="966" y="946" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">qualified = [h for h in raw_hits if h.score &gt;= threshold]</text>
+  <text x="966" y="965" class="c-body" font-size="11.5" fill="#334155">默认拒答阈值 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">score_threshold = 0.35</tspan>（CLI/Web 可实时微调）</text>
+  <rect x="966" y="976" width="382" height="58" rx="7" fill="#FFFBEB" stroke="#FCD34D" />
+  <text x="976" y="994" class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">分支 ① 触发硬拒答（raw_hits 空 或 qualified 空）：</text>
+  <text x="976" y="1011" class="c-body" font-size="11.5" fill="#334155">返回 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">PreparedQuery(refused=True, refusal_message="资料未说明...")</tspan></text>
+  <text x="976" y="1026" class="c-body" font-size="11.5" fill="#334155">→ 短路<tspan class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">不调用 LLM</tspan>（零 Token、零幻觉，仍保留 raw_hits 供排查）</text>
+  <text x="966" y="1054" class="c-ok" font-size="11.5" font-weight="700" fill="#047857">分支 ② 至少 1 条通过阈值 → 进入上下文组装</text>
+  <text x="966" y="1071" class="c-body" font-size="11.5" fill="#334155">把过滤后的高相关候选片段交给 assemble_context()</text>
+
+  
+  <line x1="1360" y1="990" x2="1406" y2="990" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)" />
+  <text x="1382" y="979" text-anchor="middle" class="edge-t mono" font-size="11" font-weight="600" fill="#334155">通过</text>
+
+  
+  <rect x="1408" y="896" width="384" height="188" rx="10" fill="#FFFFFF" stroke="#34D399" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="1408" y="896" width="384" height="32" rx="10" fill="#D1FAE5" />
+  <rect x="1408" y="916" width="384" height="12" fill="#D1FAE5" />
+  <rect x="1418" y="903" width="32" height="19" rx="4" fill="#059669" />
+  <text x="1434" y="916" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">B4</text>
+  <text x="1458" y="917" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">assemble_context() &amp; build_user_prompt()</text>
+  <text x="1780" y="916" text-anchor="end" class="c-file mono" font-size="10.5" fill="#64748B">L41-76</text>
+
+  <text x="1420" y="946" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">seen_texts</tspan> 集合对召回原文去重，剔除重复切片</text>
+  <text x="1420" y="965" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-ok" font-size="11.5" font-weight="700" fill="#047857">字符预算控制：</tspan>累计超 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">max_chars=6000</tspan> 截断</text>
+  <text x="1420" y="982" class="c-body" font-size="11.5" fill="#334155">  （条件 if used_hits 确保至少保留第 1 条最相关证据）</text>
+  <text x="1420" y="1002" class="c-body" font-size="11.5" fill="#334155">· 挂载 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">[1] 来源：《标题》- 章节 (正文, 相似度 0.xxx)</tspan></text>
+  <text x="1420" y="1021" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">build_user_prompt()</tspan> 拼装结构化输入模板：</text>
+  <text x="1420" y="1038" class="c-body" font-size="11.5" fill="#334155">  【参考资料】+ context_text + 【用户问题】+ 标注要求</text>
+  <text x="1420" y="1057" class="c-body" font-size="11.5" fill="#334155">· 返回完整 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">PreparedQuery(refused=False, ...)</tspan></text>
+
+  
+  <path d="M 1600 1084 L 1600 1104 L 272 1104 L 272 1122" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)" />
+  <rect x="735" y="1094" width="390" height="20" rx="10" fill="#D1FAE5" stroke="#6EE7B7" />
+  <text x="930" y="1108" text-anchor="middle" class="edge-t mono" font-size="11" font-weight="600" fill="#334155">返回 PreparedQuery → 进入 _build_messages() 与双模式生成</text>
+
+  
+  
+  <rect x="48" y="1124" width="448" height="182" rx="10" fill="#FFFFFF" stroke="#34D399" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="48" y="1124" width="448" height="32" rx="10" fill="#D1FAE5" />
+  <rect x="48" y="1144" width="448" height="12" fill="#D1FAE5" />
+  <rect x="58" y="1131" width="32" height="19" rx="4" fill="#059669" />
+  <text x="74" y="1144" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">B5</text>
+  <text x="98" y="1145" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">_build_messages() &amp; SYSTEM_PROMPT</text>
+  <text x="484" y="1144" text-anchor="end" class="c-file mono" font-size="10.5" fill="#64748B">engine.py:L13, L158</text>
+
+  <text x="60" y="1174" class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">★ 四段式防幻觉 SYSTEM_PROMPT（第二道护栏）：</text>
+  <text x="60" y="1192" class="c-body" font-size="11.5" fill="#334155">  ① 证据边界：只能依据【参考资料】，严禁脑补外推</text>
+  <text x="60" y="1209" class="c-body" font-size="11.5" fill="#334155">  ② 逐条引用：每条关键结论/参数后必须标 [1]、[2]</text>
+  <text x="60" y="1226" class="c-body" font-size="11.5" fill="#334155">  ③ 忠实原文：型号/版本/数值/冲突完全忠实，不得私自舍弃</text>
+  <text x="60" y="1243" class="c-body" font-size="11.5" fill="#334155">  ④ 兜底拒答：证据不足直接明确回答“资料未说明”</text>
+  <text x="60" y="1264" class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">★ 历史滑窗裁剪：</text>
+  <text x="60" y="1281" class="c-body" font-size="11.5" fill="#334155">  <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">chat_history[-4:]</tspan> 仅带最近 2 轮，防长历史稀释当前证据</text>
+  <text x="60" y="1297" class="c-body" font-size="11.5" fill="#334155">  末尾追加 role="user" 的 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">prepared.user_prompt</tspan></text>
+
+  
+  <line x1="496" y1="1215" x2="542" y2="1215" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)" />
+  <text x="518" y="1204" text-anchor="middle" class="edge-t mono" font-size="11" font-weight="600" fill="#334155">msgs</text>
+
+  
+  <rect x="544" y="1124" width="440" height="182" rx="10" fill="#FFFFFF" stroke="#34D399" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="544" y="1124" width="440" height="32" rx="10" fill="#D1FAE5" />
+  <rect x="544" y="1144" width="440" height="12" fill="#D1FAE5" />
+  <rect x="554" y="1131" width="32" height="19" rx="4" fill="#059669" />
+  <text x="570" y="1144" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">B6</text>
+  <text x="594" y="1145" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">ask() / stream_answer() [双模式生成]</text>
+  <text x="972" y="1144" text-anchor="end" class="c-file mono" font-size="10.5" fill="#64748B">L173, L201</text>
+
+  <text x="556" y="1174" class="c-body" font-size="11.5" fill="#334155">· 若 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">prepared.refused</tspan> 为 True → 直接返回 / yield 拒答文案</text>
+  <text x="556" y="1192" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">_get_llm_client()</tspan> 校验 LLM_API_KEY 并懒加载 OpenAI 客户端</text>
+  <text x="556" y="1212" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">· 同步 ask() (CLI/评测)：</text>
+  <text x="556" y="1229" class="c-body" font-size="11.5" fill="#334155">  chat.completions.create(model, messages, <tspan class="c-ok" font-size="11.5" font-weight="700" fill="#047857">temperature=0.1</tspan>)</text>
+  <text x="556" y="1245" class="c-body" font-size="11.5" fill="#334155">  低温度抑制发散，返回 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">RAGResponse(answer, prepared)</tspan></text>
+  <text x="556" y="1265" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">· 流式 stream_answer() (Web UI)：</text>
+  <text x="556" y="1282" class="c-body" font-size="11.5" fill="#334155">  <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">stream=True</tspan> 逐包判空 chunk.choices 后 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">yield delta.content</tspan></text>
+  <text x="556" y="1298" class="c-body" font-size="11.5" fill="#334155">  （安全兼容末尾 usage 统计包 choices 为空的兼容服务商）</text>
+
+  
+  <line x1="984" y1="1215" x2="1030" y2="1215" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)" />
+  <text x="1006" y="1204" text-anchor="middle" class="edge-t" font-size="11" font-weight="600" fill="#334155">输出</text>
+
+  
+  <rect x="1032" y="1124" width="388" height="182" rx="10" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.6" filter="url(#shadow)" />
+  <rect x="1032" y="1124" width="388" height="32" rx="10" fill="#E0F2FE" />
+  <rect x="1032" y="1144" width="388" height="12" fill="#E0F2FE" />
+  <rect x="1042" y="1131" width="32" height="19" rx="4" fill="#0284C7" />
+  <text x="1058" y="1144" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">B7</text>
+  <text x="1082" y="1145" class="c-fn mono" font-size="13" font-weight="700" fill="#0F172A">_render_debug_panel() &amp; CLI 明细</text>
+  <text x="1408" y="1144" text-anchor="end" class="c-file mono" font-size="10.5" fill="#64748B">app.py:L36</text>
+
+  <text x="1044" y="1174" class="c-body" font-size="11.5" fill="#334155">· 向用户呈现带 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">[1][2]</tspan> 引用编号的最终回答</text>
+  <text x="1044" y="1194" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-ok" font-size="11.5" font-weight="700" fill="#047857">Tab 1「召回原文与打分」：</tspan></text>
+  <text x="1044" y="1211" class="c-body" font-size="11.5" fill="#334155">  展示全部 raw_hits，标注「已注入」或「低于阈值/未注入」</text>
+  <text x="1044" y="1228" class="c-body" font-size="11.5" fill="#334155">  并附精确相似度分值与《文档》- 章节/页码出处</text>
+  <text x="1044" y="1248" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-ok" font-size="11.5" font-weight="700" fill="#047857">Tab 2「组装后的 Prompt」：</tspan></text>
+  <text x="1044" y="1265" class="c-body" font-size="11.5" fill="#334155">  完整打印 user_prompt（CLI 通过 --show-prompt 开启）</text>
+  <text x="1044" y="1285" class="c-body" font-size="11.5" fill="#334155">· 历史消息连同 debug_payload 写入 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">st.session_state</tspan></text>
+
+  
+  <line x1="1420" y1="1215" x2="1466" y2="1215" stroke="#64748B" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arr-slate)" />
+  <text x="1442" y="1204" text-anchor="middle" class="edge-t" font-size="11" font-weight="600" fill="#334155">调优</text>
+
+  
+  <rect x="1468" y="1124" width="324" height="182" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.4" filter="url(#shadow)" />
+  <rect x="1468" y="1124" width="324" height="32" rx="10" fill="#F1F5F9" />
+  <rect x="1468" y="1144" width="324" height="12" fill="#F1F5F9" />
+  <rect x="1478" y="1131" width="32" height="19" rx="4" fill="#475569" />
+  <text x="1494" y="1144" text-anchor="middle" class="c-step mono" font-size="11.5" font-weight="700" fill="#FFFFFF">B8</text>
+  <text x="1518" y="1145" class="c-fn" font-size="13" font-weight="700" fill="#0F172A">Bad Case 定位与在线调参闭环</text>
+
+  <text x="1480" y="1174" class="c-body" font-size="11.5" fill="#334155">通过白盒面板快速区分两类错误：</text>
+  <text x="1480" y="1194" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">没搜到/分偏低：</tspan>调大 top_k、微调</text>
+  <text x="1480" y="1211" class="c-body" font-size="11.5" fill="#334155">  score_threshold，或检查切分与元数据</text>
+  <text x="1480" y="1231" class="c-body" font-size="11.5" fill="#334155">· <tspan class="c-warn" font-size="11.5" font-weight="700" fill="#B45309">搜到了但答偏：</tspan>检查 user_prompt 裁剪</text>
+  <text x="1480" y="1248" class="c-body" font-size="11.5" fill="#334155">  预算（max_context_chars）与模型能力</text>
+  <line x1="1480" y1="1260" x2="1778" y2="1260" stroke="#E2E8F0" stroke-width="1" />
+  <text x="1480" y="1279" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">可调参数：source_filter · top_k(1~10)</text>
+  <text x="1480" y="1296" class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">score_threshold(0~0.9) · temperature</text>
+
+  
+  <rect x="48" y="1322" width="1744" height="112" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.4" />
+  <text x="64" y="1344" class="note-h" font-size="12" font-weight="700" fill="#92400E">★ 阶段 B 核心代码设计注解（如何实现防幻觉与白盒可调试？）</text>
+  <line x1="628" y1="1354" x2="628" y2="1420" stroke="#FDE68A" stroke-width="1.5" />
+  <line x1="1216" y1="1354" x2="1216" y2="1420" stroke="#FDE68A" stroke-width="1.5" />
+
+  <text x="64" y="1367" class="note-h" font-size="12" font-weight="700" fill="#92400E">1. 为什么拆成 prepare() + stream_answer()？</text>
+  <text x="64" y="1386" class="note-b" font-size="11.3" fill="#78350F">把检索组装与流式输出解耦：Web 端既能先展示“正在检索”提示、再做</text>
+  <text x="64" y="1403" class="note-b" font-size="11.3" fill="#78350F">打字机流式吐字，还能在吐字结束后无损渲染白盒召回与完整 Prompt。</text>
+  <text x="64" y="1420" class="note-b" font-size="11.3" fill="#78350F">CLI 同步入口 ask() 内部同样复用 prepare()，避免两套逻辑分叉。</text>
+
+  <text x="644" y="1367" class="note-h" font-size="12" font-weight="700" fill="#92400E">2. 双重防幻觉护栏是如何配合的？</text>
+  <text x="644" y="1386" class="note-b" font-size="11.3" fill="#78350F">第一道在代码层：score &lt; threshold 时短路返回拒答、完全不调 LLM；</text>
+  <text x="644" y="1403" class="note-b" font-size="11.3" fill="#78350F">第二道在模型层：SYSTEM_PROMPT 要求逐条标 [1][2] 出处 +</text>
+  <text x="644" y="1420" class="note-b" font-size="11.3" fill="#78350F">temperature=0.1 低随机性 + chat_history[-4:] 防长历史稀释证据。</text>
+
+  <text x="1232" y="1367" class="note-h" font-size="12" font-weight="700" fill="#92400E">3. 为什么 source_filter 要用 Qdrant 前置过滤？</text>
+  <text x="1232" y="1386" class="note-b" font-size="11.3" fill="#78350F">若先取全局 Top-5 再在 Python 里按文件名过滤，可能滤完只剩 0 条；</text>
+  <text x="1232" y="1403" class="note-b" font-size="11.3" fill="#78350F">通过 query_filter 下推到 Qdrant 内部过滤，保证在目标文档内精准</text>
+  <text x="1232" y="1420" class="note-b" font-size="11.3" fill="#78350F">召回满额 Top-K 片段，同时兼容 qdrant-client 新版 query_points 接口。</text>
+
+  
+  <rect x="32" y="1466" width="1776" height="66" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="54" y="1493" class="foot" font-weight="700" fill="#0F172A" font-size="11.5">源码模块速查索引：</text>
+  <text x="190" y="1493" class="foot mono" font-size="11.5" fill="#475569">config.py (S1) · loader.py (S2, A3, A4) · vector_store.py (S2, A2, A5-A8, B2) · engine.py (S2, B3-B6) · ingest.py (A1) · ask.py (B1) · web/app.py (S3, A1, B1, B7)</text>
+  <text x="54" y="1517" class="foot" font-size="11.5" fill="#475569">提示：同目录下已提供可点击交互版 <tspan class="c-code mono" font-size="11.2" font-weight="700" fill="#1D4ED8">simple_rag/docs/execution_flow.html</tspan>（支持按阶段切换、关键词搜索及点击任意函数查看完整代码片段与上下游调用链）。</text>
+</svg>
