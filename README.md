@@ -10,6 +10,7 @@
 LLM_RAG/
 ├── README.md                  # 本文件：环境配置与完整使用说明
 ├── .gitignore                 # 忽略 resources/、.venv、.env、本地向量库与临时文件
+├── plan/                      # 项目阶段规划与演进路线文档（纳入 Git）
 ├── resources/                 # 存放用于构建向量库的本地原始资料（不上传 Git）
 └── simple_rag/                # 极简 RAG 核心实现（按 5 层目录拆分）
     ├── README.md              # 内部目录结构与模块文件说明
